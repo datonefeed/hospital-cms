@@ -1,0 +1,222 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── AUTH & PHÂN QUYỀN ──────────────────────────
+
+model User {
+  id          String    @id @default(cuid())
+  email       String    @unique
+  password    String
+  name        String
+  phone       String?
+  role        Role      @default(EDITOR)
+  avatar      String?
+  status      UserStatus @default(ACTIVE)
+  permissions Json      // Ma trận phân quyền chi tiết theo module,
+                         // ví dụ: { "pages": ["view","edit"], "posts": ["view","create","edit","delete"], ... }
+  lastLogin   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  activityLogs ActivityLog[]
+}
+
+enum Role {
+  ADMIN
+  EDITOR
+  VIEWER
+}
+
+enum UserStatus {
+  ACTIVE
+  LOCKED
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  action    String   // Mô tả hành động, ví dụ: "Đã đăng bài viết 'Thông báo nghỉ lễ'"
+  ip        String?
+  createdAt DateTime @default(now())
+}
+
+// ─── LANDING PAGES ──────────────────────────────
+
+model Page {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String?
+  status      Status    @default(DRAFT)
+  sections    Section[]
+  seoTitle    String?
+  seoDesc     String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Section {
+  id        String   @id @default(cuid())
+  pageId    String
+  page      Page     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  type      String   // "hero", "service_grid", "news", "gallery", "video", "contact", "team", "faq", "stats", "partners", "announcement", "text_image"
+  order     Int
+  visible   Boolean  @default(true)
+  config    Json     // Toàn bộ nội dung/cấu hình của section
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ─── TIN TỨC / BÀI VIẾT ─────────────────────────
+
+model Post {
+  id          String     @id @default(cuid())
+  title       String
+  slug        String     @unique
+  content     String     @db.Text
+  excerpt     String?
+  thumbnail   String?
+  status      Status     @default(DRAFT)
+  categoryId  String?
+  category    Category?  @relation(fields: [categoryId], references: [id])
+  tags        PostTag[]
+  seoTitle    String?
+  seoDesc     String?
+  views       Int        @default(0)
+  publishedAt DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Category {
+  id    String @id @default(cuid())
+  name  String
+  slug  String @unique
+  color String @default("#0066cc")
+  posts Post[]
+}
+
+model Tag {
+  id    String    @id @default(cuid())
+  name  String    @unique
+  posts PostTag[]
+}
+
+model PostTag {
+  postId String
+  tagId  String
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  tag    Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  @@id([postId, tagId])
+}
+
+// ─── ĐỘI NGŨ BÁC SĨ ─────────────────────────────
+
+model Doctor {
+  id               String   @id @default(cuid())
+  name             String
+  title            String   // Học vị/chức danh, ví dụ: "PGS.TS.BS"
+  avatar           String?
+  specialtyId      String?
+  specialty        Specialty? @relation(fields: [specialtyId], references: [id])
+  yearsExperience  Int      @default(0)
+  shortBio         String?
+  fullBio          String?  @db.Text
+  education        String[] // Danh sách quá trình đào tạo
+  workExperience   String[] // Danh sách kinh nghiệm công tác
+  scheduleDays     String[] // Ví dụ: ["Mon","Wed","Fri"]
+  scheduleTime     String?
+  featured         Boolean  @default(false) // Hiển thị trên trang chủ
+  active           Boolean  @default(true)  // Đang làm việc
+  priority         Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model Specialty {
+  id      String   @id @default(cuid())
+  name    String
+  slug    String   @unique
+  doctors Doctor[]
+}
+
+// ─── MEDIA ──────────────────────────────────────
+
+model Media {
+  id        String    @id @default(cuid())
+  filename  String
+  url       String
+  key       String
+  type      MediaType
+  size      Int
+  width     Int?
+  height    Int?
+  alt       String?
+  createdAt DateTime  @default(now())
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+  DOCUMENT
+}
+
+// ─── MENU ───────────────────────────────────────
+
+model Menu {
+  id       String     @id @default(cuid())
+  position MenuPosition @unique // HEADER | FOOTER | MOBILE
+  items    MenuItem[]
+}
+
+enum MenuPosition {
+  HEADER
+  FOOTER
+  MOBILE
+}
+
+model MenuItem {
+  id           String     @id @default(cuid())
+  menuId       String
+  menu         Menu       @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  label        String
+  linkType     MenuLinkType @default(INTERNAL)
+  target       String?    // slug trang nội bộ, id bài viết, hoặc URL ngoài
+  openInNewTab Boolean    @default(false)
+  icon         String?
+  order        Int
+  visible      Boolean    @default(true)
+  parentId     String?
+  parent       MenuItem?  @relation("MenuItemChildren", fields: [parentId], references: [id])
+  children     MenuItem[] @relation("MenuItemChildren")
+}
+
+enum MenuLinkType {
+  INTERNAL
+  POST
+  EXTERNAL
+  GROUP // Không liên kết, dùng làm nhóm cha
+}
+
+// ─── CÀI ĐẶT ────────────────────────────────────
+
+model Setting {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String @db.Text
+}
+
+// ─── ENUM DÙNG CHUNG ─────────────────────────────
+
+enum Status {
+  DRAFT
+  PUBLISHED
+  SCHEDULED
+}

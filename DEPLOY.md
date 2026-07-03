@@ -1,0 +1,168 @@
+# Hướng dẫn cài đặt (Deploy) trên máy chủ Windows
+
+Áp dụng cho máy chủ khách cung cấp: **http://192.168.1.100:8888**
+
+App này gồm: Next.js 16 + PostgreSQL (Prisma) + đăng nhập (NextAuth) + upload ảnh (Uploadthing).
+
+> ⚠️ **Đọc trước — 2 điều kiện quan trọng:**
+> 1. Máy chủ **phải có Internet ra ngoài** thì chức năng **upload ảnh/media (Uploadthing)** mới chạy được. Nếu là mạng nội bộ kín hoàn toàn, phần upload ảnh sẽ không hoạt động (cần đổi sang lưu file cục bộ — phải code thêm, báo lại nếu cần).
+> 2. Toàn bộ mật khẩu/secret nằm trong file `.env` — **không chia sẻ, không đưa lên mạng**.
+
+---
+
+## 0. Cần cài sẵn trên máy chủ
+
+| Phần mềm | Ghi chú |
+|---|---|
+| **Node.js 20 LTS trở lên** | Tải tại https://nodejs.org (bản LTS). Cài xong mở PowerShell gõ `node -v` để kiểm tra. |
+| **PostgreSQL 15/16** | Tải tại https://www.postgresql.org/download/windows/. Nhớ **mật khẩu** đặt cho user `postgres` khi cài. |
+| **Git** (tùy chọn) | Để lấy mã nguồn. Không có cũng được — copy thủ công thư mục dự án. |
+
+---
+
+## 1. Chuẩn bị mã nguồn
+
+Copy toàn bộ thư mục dự án lên máy chủ, ví dụ vào `C:\apps\benhvien`.
+**Không cần** copy 2 thư mục nặng `node_modules` và `.next` (sẽ tạo lại ở bước sau).
+
+```powershell
+cd C:\apps\benhvien
+```
+
+---
+
+## 2. Tạo cơ sở dữ liệu PostgreSQL
+
+Mở **pgAdmin** (cài kèm PostgreSQL) hoặc dùng dòng lệnh, tạo 1 database rỗng tên `benhvien`:
+
+```powershell
+# Cách dùng dòng lệnh (nhập mật khẩu postgres khi được hỏi):
+& "C:\Program Files\PostgreSQL\16\bin\createdb.exe" -U postgres benhvien
+```
+
+---
+
+## 3. Tạo file cấu hình `.env`
+
+Copy file mẫu rồi điền giá trị thật:
+
+```powershell
+Copy-Item .env.production.example .env
+notepad .env
+```
+
+Trong `.env` cần sửa:
+- `DATABASE_URL` → thay `POSTGRES_PASSWORD` bằng mật khẩu Postgres bạn vừa đặt.
+- `AUTH_SECRET` → tạo chuỗi ngẫu nhiên (chạy lệnh dưới rồi dán kết quả vào):
+  ```powershell
+  [Convert]::ToBase64String((1..32 | % { Get-Random -Maximum 256 }))
+  ```
+- `UPLOADTHING_TOKEN` → token thật lấy ở https://dashboard.uploadthing.com
+- `AUTH_URL` và `NEXT_PUBLIC_APP_URL` → giữ nguyên `http://192.168.1.100:8888` (đổi nếu IP/cổng khác).
+- Giữ nguyên dòng `AUTH_TRUST_HOST=true` (bắt buộc, nếu thiếu sẽ **lỗi đăng nhập**).
+
+---
+
+## 4. Cài thư viện, tạo bảng, dữ liệu ban đầu, và build
+
+Chạy lần lượt trong PowerShell tại `C:\apps\benhvien`:
+
+```powershell
+npm install                 # cài thư viện (để mặc định, KHÔNG dùng --omit=dev vì build cần)
+npm run deploy:setup        # tạo bảng DB + tài khoản admin + dữ liệu mặc định
+npm run build               # build bản production (chạy 1-3 phút)
+```
+
+`npm run deploy:setup` tương đương: `prisma generate` + `prisma db push` + tạo dữ liệu mẫu.
+Nếu chạy lại lần sau, nó **không** ghi đè dữ liệu đã có (dùng upsert) nên an toàn.
+
+---
+
+## 5. Chạy app nền + tự khởi động khi bật máy (PM2)
+
+Chạy `npm run start` trong cửa sổ CMD sẽ **tắt khi bạn đăng xuất/đóng remote**. Dùng **PM2** để chạy như dịch vụ:
+
+```powershell
+# Cài PM2 (1 lần duy nhất cho máy)
+npm install -g pm2 pm2-windows-startup
+pm2-startup install
+
+# Khởi động app
+cd C:\apps\benhvien
+pm2 start ecosystem.config.js
+pm2 save                     # ghi nhớ để tự bật lại khi khởi động máy
+```
+
+Lệnh quản lý thường dùng:
+```powershell
+pm2 status                   # xem trạng thái
+pm2 logs benhvien            # xem log (Ctrl+C để thoát)
+pm2 restart benhvien         # khởi động lại
+pm2 stop benhvien            # dừng
+```
+
+---
+
+## 6. Mở cổng 8888 trên tường lửa (nếu chưa)
+
+```powershell
+# Chạy PowerShell với quyền Administrator:
+New-NetFirewallRule -DisplayName "Benh vien 8888" -Direction Inbound -LocalPort 8888 -Protocol TCP -Action Allow
+```
+
+Sau đó mở trình duyệt (máy khác trong mạng): **http://192.168.1.100:8888**
+
+---
+
+## 7. Đăng nhập lần đầu & đổi mật khẩu (QUAN TRỌNG cho an toàn)
+
+- Trang quản trị: **http://192.168.1.100:8888/login**
+- Tài khoản mặc định: **admin@benhvien.vn** / mật khẩu **Admin@123**
+- 👉 **Đăng nhập xong hãy đổi mật khẩu ngay** trong mục **Tài khoản → Đổi mật khẩu**, và cân nhắc đổi luôn email admin.
+
+---
+
+## 8. Cập nhật khi có phiên bản mới (sau này)
+
+```powershell
+cd C:\apps\benhvien
+# (copy đè mã nguồn mới, giữ nguyên file .env)
+npm install
+npx prisma db push           # nếu có thay đổi cấu trúc DB
+npm run build
+pm2 restart benhvien
+```
+
+---
+
+## 9. Sao lưu dữ liệu định kỳ (khuyến nghị)
+
+```powershell
+& "C:\Program Files\PostgreSQL\16\bin\pg_dump.exe" -U postgres benhvien > C:\backup\benhvien_2026-07-03.sql
+```
+Nên đặt lịch (Task Scheduler) sao lưu hằng ngày và copy file backup sang nơi khác.
+
+---
+
+## 10. Xử lý sự cố thường gặp
+
+| Hiện tượng | Nguyên nhân & cách xử lý |
+|---|---|
+| Đăng nhập báo lỗi / văng ra ngay | Thiếu `AUTH_TRUST_HOST=true` hoặc `AUTH_URL` sai. Sửa `.env` rồi `pm2 restart benhvien`. |
+| Trang trắng / lỗi 500 | Xem `pm2 logs benhvien`. Thường do `DATABASE_URL` sai hoặc PostgreSQL chưa chạy. |
+| Không kết nối được DB | Kiểm tra service **postgresql** đang chạy (Services.msc), đúng mật khẩu/tên DB trong `DATABASE_URL`. |
+| Upload ảnh không được | Máy chủ không có Internet, hoặc `UPLOADTHING_TOKEN` sai, hoặc lỡ đặt `UPLOADTHING_IS_DEV`. |
+| Máy khác trong mạng không vào được | Chưa mở cổng 8888 (bước 6), hoặc app chưa chạy (`pm2 status`). |
+| App tắt sau khi restart máy | Chưa chạy `pm2 save` + `pm2-startup install` (bước 5). |
+
+---
+
+## 11. Checklist an toàn
+
+- [ ] Đã đổi mật khẩu admin mặc định (`Admin@123`).
+- [ ] `AUTH_SECRET` là chuỗi ngẫu nhiên riêng, không dùng chuỗi mẫu.
+- [ ] File `.env` chỉ nằm trên máy chủ, không chia sẻ.
+- [ ] Chỉ mở cổng 8888 trong mạng nội bộ (không NAT ra Internet trừ khi cần).
+- [ ] Đã đổi **mật khẩu phần mềm remote** (UltraViewer/AnyDesk) sau khi cài xong.
+- [ ] Đã thiết lập sao lưu DB định kỳ.
+- [ ] (Nâng cao, tùy chọn) Nếu cần bảo mật cao hơn: đặt reverse proxy (IIS/Nginx) + HTTPS chứng chỉ nội bộ để mật khẩu không đi dạng thô trong mạng LAN.
