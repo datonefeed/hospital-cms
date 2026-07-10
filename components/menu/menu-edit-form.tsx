@@ -11,13 +11,17 @@ interface MenuEditFormProps {
   item: MenuItem | null
   pages: Array<{ id: string; name: string }>
   posts: Array<{ id: string; title: string }>
+  /** Các mục có thể chọn làm cấp trên (chỉ gồm mục gốc, đã loại chính mục đang sửa). */
+  parentOptions: Array<{ id: string; label: string }>
+  /** false nếu mục đang sửa đã có menu con riêng — không thể lồng nó vào mục khác (tối đa 2 cấp). */
+  canHaveParent: boolean
   onSave: (item: MenuItem) => void
   onDelete: (id: string) => void
 }
 
 const ICON_OPTIONS = ['📍', '📰', '🔗', '⚙️', '👥', '💼', '📞', '🏥', '📋', '❓']
 
-export function MenuEditForm({ item, pages, posts, onSave, onDelete }: MenuEditFormProps) {
+export function MenuEditForm({ item, pages, posts, parentOptions, canHaveParent, onSave, onDelete }: MenuEditFormProps) {
   const [formData, setFormData] = useState<MenuItem | null>(item)
 
   useEffect(() => {
@@ -51,6 +55,29 @@ export function MenuEditForm({ item, pages, posts, onSave, onDelete }: MenuEditF
           placeholder="Nhập tên mục menu"
           className="mt-2"
         />
+      </div>
+
+      <div>
+        <Label htmlFor="parent-select">Cấp trên (menu con của)</Label>
+        {canHaveParent ? (
+          <select
+            id="parent-select"
+            value={formData.parentId ?? ''}
+            onChange={(e) => handleChange('parentId', e.target.value || null)}
+            className="w-full mt-2 px-3 py-2 border border-gray-300 rounded-md text-sm"
+          >
+            <option value="">-- Menu gốc (không lồng vào mục nào) --</option>
+            {parentOptions.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <p className="mt-2 text-sm text-gray-500">
+            Mục này đang có menu con riêng nên không thể lồng vào mục khác.
+          </p>
+        )}
       </div>
 
       <div>

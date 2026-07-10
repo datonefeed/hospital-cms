@@ -122,16 +122,29 @@ Sau đó mở trình duyệt (máy khác trong mạng): **http://192.168.1.100:8
 
 ---
 
-## 8. Cập nhật khi có phiên bản mới (sau này)
+## 8. Cập nhật code về sau mà KHÔNG mất dữ liệu khách đã nhập
 
+> Dữ liệu (trang, bài viết, bác sĩ, cài đặt) nằm trong **PostgreSQL**, ảnh nằm trên **Uploadthing cloud** — **tách rời code**. Sửa code + build lại KHÔNG đụng dữ liệu. Cứ yên tâm cập nhật theo quy trình dưới.
+
+**Bước 1 — Sao lưu DB trước (phòng hờ):**
 ```powershell
-cd C:\apps\benhvien
-# (copy đè mã nguồn mới, giữ nguyên file .env)
+& "C:\Program Files\PostgreSQL\16\bin\pg_dump.exe" -U postgres benhvien > C:\backup\benhvien_truoc_update.sql
+```
+
+**Bước 2 — Cập nhật code (giữ nguyên file `.env` và database):**
+```powershell
+cd (Split-Path (Get-ChildItem C:\apps\benhvien -Recurse -Filter package.json | Where-Object { $_.FullName -notlike '*node_modules*' } | Select-Object -First 1).FullName)
+# (copy đè MÃ NGUỒN mới vào đây — TUYỆT ĐỐI không đụng file .env)
 npm install
-npx prisma db push           # nếu có thay đổi cấu trúc DB
-npm run build
+npm run deploy:update        # = prisma generate + prisma db push (chỉ thêm bảng/cột, KHÔNG seed, KHÔNG xóa data) + build
 pm2 restart benhvien
 ```
+
+### ⛔ KHI CẬP NHẬT, TUYỆT ĐỐI KHÔNG:
+- Chạy `dropdb` / `createdb` / xóa database → **mất sạch dữ liệu**.
+- Chạy `npm run deploy:setup` hay `npm run seed` (chỉ dùng lúc cài lần đầu; seed dùng upsert nên không ghi đè, nhưng tránh cho chắc).
+- Xóa/ghi đè file `.env`.
+- Nếu `prisma db push` báo cảnh báo kiểu **"data loss" / cần `--accept-data-loss`** (xảy ra khi đổi kiểu/xóa cột) → **DỪNG LẠI, sao lưu và hỏi kỹ trước**, đừng bấm đồng ý bừa.
 
 ---
 
@@ -151,7 +164,8 @@ Nên đặt lịch (Task Scheduler) sao lưu hằng ngày và copy file backup s
 | Đăng nhập báo lỗi / văng ra ngay | Thiếu `AUTH_TRUST_HOST=true` hoặc `AUTH_URL` sai. Sửa `.env` rồi `pm2 restart benhvien`. |
 | Trang trắng / lỗi 500 | Xem `pm2 logs benhvien`. Thường do `DATABASE_URL` sai hoặc PostgreSQL chưa chạy. |
 | Không kết nối được DB | Kiểm tra service **postgresql** đang chạy (Services.msc), đúng mật khẩu/tên DB trong `DATABASE_URL`. |
-| Upload ảnh không được | Máy chủ không có Internet, hoặc `UPLOADTHING_TOKEN` sai, hoặc lỡ đặt `UPLOADTHING_IS_DEV`. |
+| Upload ảnh treo mãi ở "pending" | Server nội bộ (LAN, không có IP công khai) → Uploadthing không callback về được. Thêm `UPLOADTHING_IS_DEV=true` vào `.env` rồi `pm2 restart benhvien`. |
+| Upload ảnh báo lỗi ngay | Máy chủ không có Internet, hoặc `UPLOADTHING_TOKEN` sai/thiếu. |
 | Máy khác trong mạng không vào được | Chưa mở cổng 8888 (bước 6), hoặc app chưa chạy (`pm2 status`). |
 | App tắt sau khi restart máy | Chưa chạy `pm2 save` + `pm2-startup install` (bước 5). |
 

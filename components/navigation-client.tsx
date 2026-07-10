@@ -1,22 +1,39 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { ChevronDown, Menu, X } from 'lucide-react'
 import type { PublicMenuItem } from '@/lib/public-menu'
 
-function NavLink({ item, className }: { item: PublicMenuItem; className: string }) {
-  if (!item.href) return <span className={className}>{item.label}</span>
+function NavLink({
+  item,
+  className,
+  children,
+}: {
+  item: PublicMenuItem
+  className: string
+  children?: ReactNode
+}) {
+  if (!item.href) {
+    return (
+      <span className={className}>
+        {item.label}
+        {children}
+      </span>
+    )
+  }
   if (item.href.startsWith('http')) {
     return (
       <a href={item.href} target={item.openInNewTab ? '_blank' : undefined} rel="noopener noreferrer" className={className}>
         {item.label}
+        {children}
       </a>
     )
   }
   return (
     <Link href={item.href} prefetch={false} target={item.openInNewTab ? '_blank' : undefined} className={className}>
       {item.label}
+      {children}
     </Link>
   )
 }
@@ -29,7 +46,7 @@ export function NavigationClient({ items }: { items: PublicMenuItem[] }) {
   if (items.length === 0) return null
 
   return (
-    <nav className="bg-primary text-white">
+    <nav className="relative z-40 bg-primary text-white">
       <div className="max-w-7xl mx-auto px-4">
         {/* Desktop menu */}
         <div className="hidden md:flex items-center">
@@ -43,11 +60,12 @@ export function NavigationClient({ items }: { items: PublicMenuItem[] }) {
               <NavLink
                 item={item}
                 className="px-4 py-3 flex items-center gap-1 hover:bg-white/10 transition whitespace-nowrap cursor-pointer"
-              />
-              {item.children.length > 0 && <ChevronDown size={16} className="inline -ml-2 mr-2" />}
+              >
+                {item.children.length > 0 && <ChevronDown size={16} />}
+              </NavLink>
 
               {item.children.length > 0 && (
-                <div className="absolute left-0 top-full w-48 bg-primary border-t-2 border-accent hidden group-hover:block">
+                <div className="absolute left-0 top-full z-50 w-48 bg-primary border-t-2 border-accent hidden group-hover:block">
                   {item.children.map((child) => (
                     <NavLink
                       key={child.id}

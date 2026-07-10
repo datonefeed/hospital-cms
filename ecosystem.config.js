@@ -4,8 +4,10 @@ module.exports = {
   apps: [
     {
       name: 'benhvien',
-      // Gọi trực tiếp binary của Next (ổn định hơn 'npm run start' trên Windows)
+      // Gọi trực tiếp binary của Next, ép chạy bằng Node (bắt buộc trên Windows vì file 'next'
+      // không có đuôi .js — thiếu 'interpreter: node' PM2 sẽ crash-loop).
       script: 'node_modules/next/dist/bin/next',
+      interpreter: 'node',
       args: 'start -p 8888',
       cwd: __dirname,
       instances: 1,

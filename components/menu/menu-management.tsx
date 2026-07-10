@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { Plus } from 'lucide-react'
@@ -58,7 +58,10 @@ export function MenuManagement({ menus, pages, posts }: MenuManagementProps) {
   const [deleteTarget, setDeleteTarget] = useState<UiMenuItem | null>(null)
 
   const currentMenu = menus[menuPosition]
-  const items = currentMenu.items.map(toUiItem)
+  // useMemo giữ nguyên tham chiếu `items` giữa các lần render không liên quan (vd chọn mục, gõ form) —
+  // chỉ đổi khi dữ liệu thật từ server thay đổi. MenuTree dựa vào tham chiếu này để biết khi nào cần
+  // huỷ trạng thái kéo-thả đang dở dang (tránh bị "kẹt" nếu router.refresh() tới giữa lúc đang kéo).
+  const items = useMemo(() => currentMenu.items.map(toUiItem), [currentMenu.items])
 
   const handlePositionChange = (position: MenuPosition) => {
     setMenuPosition(position)
@@ -105,6 +108,7 @@ export function MenuManagement({ menus, pages, posts }: MenuManagementProps) {
         openInNewTab: updatedItem.openInNewTab,
         icon: updatedItem.icon,
         visible: updatedItem.visible,
+        parentId: updatedItem.parentId,
       })
       toast.success('Đã lưu mục menu')
       router.refresh()
@@ -144,6 +148,10 @@ export function MenuManagement({ menus, pages, posts }: MenuManagementProps) {
   const selectedItem = items.find((item) => item.id === selectedId) || null
   const pageOptions = pages.map((page) => ({ id: page.slug, name: page.name }))
   const postOptions = posts.map((post) => ({ id: post.id, title: post.title }))
+  const parentOptions = items
+    .filter((item) => item.parentId === null && item.id !== selectedItem?.id)
+    .map((item) => ({ id: item.id, label: item.label }))
+  const canHaveParent = selectedItem ? !items.some((item) => item.parentId === selectedItem.id) : true
 
   return (
     <div className="space-y-6">
@@ -170,8 +178,11 @@ export function MenuManagement({ menus, pages, posts }: MenuManagementProps) {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
-          <div className="mb-3 text-sm font-medium text-gray-700">
-            Cây menu (kéo thả để sắp xếp, kéo vào mục khác để tạo menu con)
+          <div className="mb-3 text-sm text-gray-700">
+            <span className="font-medium">Cây menu:</span> kéo thả vào <span className="font-semibold">giữa</span> một
+            mục để tạo menu con (viền xanh), hoặc vào <span className="font-semibold">mép trên/dưới</span> để đổi thứ
+            tự (vạch xanh). Cách khác: chọn mục rồi đặt ô{' '}
+            <span className="font-semibold">&quot;Cấp trên&quot;</span> ở khung bên phải.
           </div>
           <MenuTree
             key={menuPosition}
@@ -190,6 +201,8 @@ export function MenuManagement({ menus, pages, posts }: MenuManagementProps) {
             item={selectedItem}
             pages={pageOptions}
             posts={postOptions}
+            parentOptions={parentOptions}
+            canHaveParent={canHaveParent}
             onSave={handleSaveItem}
             onDelete={handleDeleteRequest}
           />

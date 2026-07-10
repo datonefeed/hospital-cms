@@ -67,6 +67,7 @@ export async function updateMenuItem(id: string, data: Partial<MenuItemFormData>
       ...(data.openInNewTab !== undefined ? { openInNewTab: data.openInNewTab } : {}),
       ...(data.icon !== undefined ? { icon: data.icon } : {}),
       ...(data.visible !== undefined ? { visible: data.visible } : {}),
+      ...(data.parentId !== undefined ? { parentId: data.parentId } : {}),
     },
   })
   revalidatePath('/admin/menu')
