@@ -34,6 +34,7 @@ export type ServiceGridConfig = {
     label: string
     link: string
     color: string
+    description?: string
   }[]
 }
 

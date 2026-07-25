@@ -34,6 +34,9 @@ export function ServiceGrid({ config }: { config: ServiceGridConfig }) {
                   <Icon size={28} style={{ color: item.color || '#0066cc' }} />
                 </div>
                 <p className="text-center font-semibold text-sm text-foreground">{item.label}</p>
+                {item.description && (
+                  <p className="text-center text-xs leading-relaxed text-muted-foreground">{item.description}</p>
+                )}
               </div>
             )
             return item.link ? (

@@ -58,6 +58,13 @@ export function ServiceGridEditor({ data, onChange }: { data: ServiceGridConfig;
                 placeholder="Tên mục"
                 className="text-sm"
               />
+              <textarea
+                value={item.description ?? ''}
+                onChange={(e) => updateItem(item.id, { description: e.target.value })}
+                placeholder="Mô tả ngắn (tuỳ chọn)"
+                rows={2}
+                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
+              />
               <Input
                 value={item.link}
                 onChange={(e) => updateItem(item.id, { link: e.target.value })}

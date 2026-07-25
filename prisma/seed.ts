@@ -82,30 +82,47 @@ const CONTACT = {
 }
 const SLOGAN = 'Tận tâm - Chất lượng vì sức khỏe trẻ em Việt Nam'
 
-// ─── Chuyên khoa / Trung tâm (theo bệnh viện) ───────────────
-const SPECIALTIES = [
-  'Trung tâm Sơ sinh',
-  'Trung tâm Tim mạch',
-  'Trung tâm Nội tiết – Chuyển hóa – Di truyền',
-  'Trung tâm Thần kinh',
-  'Trung tâm Ung thư',
-  'Trung tâm Hô hấp',
-  'Trung tâm Bệnh Nhiệt đới',
-  'Trung tâm Quốc tế',
-  'Khoa Ngoại tổng hợp',
-  'Khoa Thận và Lọc máu',
-  'Khoa Dự phòng và Kiểm soát nhiễm khuẩn',
-  'Khoa Điều trị tích cực Nội khoa',
-  'Khoa Gan mật',
-  'Khoa Chẩn đoán hình ảnh',
-  'Khoa Gây mê – Hồi sức',
-  'Khoa Cấp cứu và Chống độc',
-  'Khoa Tiêu hóa',
-  'Khoa Tai – Mũi – Họng',
-  'Khoa Mắt',
-  'Khoa Răng – Hàm – Mặt',
-  'Nhi khoa tổng quát',
+// ─── Chuyên khoa / Trung tâm (đầy đủ theo bệnh viện) ────────
+// name khớp CHÍNH XÁC specialty của bác sĩ ở DOCTORS. icon từ lib/icon-map. desc = mô tả ngắn.
+const CENTERS: { name: string; icon: string; desc: string }[] = [
+  // 8 tiêu biểu (hiện ở trang chủ)
+  { name: 'Trung tâm Sơ sinh', icon: 'baby', desc: 'Hồi sức, chăm sóc và điều trị trẻ sơ sinh, trẻ sinh non nhẹ cân.' },
+  { name: 'Trung tâm Tim mạch', icon: 'heart-pulse', desc: 'Chẩn đoán, can thiệp và phẫu thuật tim mạch cho trẻ em.' },
+  { name: 'Trung tâm Hô hấp', icon: 'activity', desc: 'Điều trị hen, viêm phổi và các bệnh lý hô hấp ở trẻ.' },
+  { name: 'Trung tâm Thần kinh', icon: 'sparkles', desc: 'Điều trị động kinh, chậm phát triển và rối loạn thần kinh.' },
+  { name: 'Trung tâm Nội tiết – Chuyển hóa – Di truyền', icon: 'beaker', desc: 'Nội tiết, đái tháo đường, rối loạn chuyển hóa và bệnh di truyền.' },
+  { name: 'Trung tâm Bệnh Nhiệt đới', icon: 'shield', desc: 'Điều trị các bệnh truyền nhiễm, sốt xuất huyết, tay chân miệng.' },
+  { name: 'Khoa Ngoại tổng hợp', icon: 'stethoscope', desc: 'Phẫu thuật tiêu hóa, tiết niệu và dị tật bẩm sinh ở trẻ.' },
+  { name: 'Khoa Thận và Lọc máu', icon: 'clipboard-list', desc: 'Điều trị bệnh thận, hội chứng thận hư và lọc máu cho trẻ.' },
+  // Các trung tâm/khoa còn lại
+  { name: 'Trung tâm Ung thư', icon: 'shield', desc: 'Chẩn đoán và điều trị ung thư, bệnh máu ác tính ở trẻ em.' },
+  { name: 'Trung tâm Quốc tế', icon: 'users', desc: 'Khám, chữa bệnh chất lượng cao theo tiêu chuẩn quốc tế.' },
+  { name: 'Khoa Gây mê – Hồi sức', icon: 'activity', desc: 'Gây mê, hồi sức phục vụ phẫu thuật và thủ thuật cho bệnh nhi.' },
+  { name: 'Khoa Điều trị tích cực Nội khoa', icon: 'activity', desc: 'Hồi sức tích cực cho bệnh nhi nội khoa nặng.' },
+  { name: 'Khoa Điều trị tích cực Ngoại khoa', icon: 'activity', desc: 'Hồi sức tích cực cho bệnh nhi sau phẫu thuật.' },
+  { name: 'Khoa Cấp cứu và Chống độc', icon: 'heart-pulse', desc: 'Tiếp nhận cấp cứu và xử trí ngộ độc 24/24 cho trẻ em.' },
+  { name: 'Khoa Gan mật', icon: 'activity', desc: 'Điều trị các bệnh lý gan, mật và ghép gan ở trẻ em.' },
+  { name: 'Khoa Tiêu hóa', icon: 'activity', desc: 'Chẩn đoán, điều trị bệnh lý tiêu hóa và dinh dưỡng đường ruột.' },
+  { name: 'Khoa Nội soi tiêu hóa', icon: 'search', desc: 'Nội soi chẩn đoán và can thiệp đường tiêu hóa cho trẻ.' },
+  { name: 'Khoa Huyết học lâm sàng', icon: 'beaker', desc: 'Điều trị các bệnh lý về máu và cơ quan tạo máu.' },
+  { name: 'Khoa Tế bào gốc', icon: 'beaker', desc: 'Ghép tế bào gốc và lưu trữ máu cuống rốn.' },
+  { name: 'Khoa Chẩn đoán hình ảnh', icon: 'search', desc: 'Siêu âm, X-quang, CT, MRI phục vụ chẩn đoán.' },
+  { name: 'Khoa Dự phòng và Kiểm soát nhiễm khuẩn', icon: 'shield', desc: 'Kiểm soát nhiễm khuẩn bệnh viện và tiêm chủng.' },
+  { name: 'Khoa Miễn dịch – Dị ứng – Khớp', icon: 'shield', desc: 'Điều trị bệnh tự miễn, dị ứng và bệnh khớp ở trẻ.' },
+  { name: 'Khoa Sọ mặt và Tạo hình', icon: 'smile', desc: 'Phẫu thuật sọ mặt, tạo hình dị tật bẩm sinh cho trẻ.' },
+  { name: 'Khoa Ngoại Tiết niệu', icon: 'stethoscope', desc: 'Phẫu thuật và điều trị bệnh lý tiết niệu ở trẻ em.' },
+  { name: 'Khoa Sức khỏe vị thành niên', icon: 'smile', desc: 'Chăm sóc sức khỏe thể chất và tâm lý tuổi vị thành niên.' },
+  { name: 'Khoa Tâm thần', icon: 'sparkles', desc: 'Đánh giá và điều trị rối loạn tâm thần, tâm lý ở trẻ.' },
+  { name: 'Khoa Phục hồi chức năng', icon: 'bone', desc: 'Phục hồi vận động, ngôn ngữ và chức năng cho trẻ.' },
+  { name: 'Khoa Chỉnh hình', icon: 'bone', desc: 'Điều trị và phẫu thuật các bệnh lý cơ – xương – khớp.' },
+  { name: 'Khoa Tai – Mũi – Họng', icon: 'ear', desc: 'Khám, điều trị và phẫu thuật tai mũi họng, cấy điện cực ốc tai.' },
+  { name: 'Khoa Mắt', icon: 'eye', desc: 'Khám, điều trị các bệnh về mắt và tật khúc xạ ở trẻ.' },
+  { name: 'Khoa Răng – Hàm – Mặt', icon: 'smile', desc: 'Điều trị răng miệng và phẫu thuật hàm mặt cho trẻ.' },
+  { name: 'Khoa Da liễu', icon: 'sparkles', desc: 'Chẩn đoán và điều trị các bệnh lý da liễu ở trẻ em.' },
+  { name: 'Khoa Y học Cổ truyền', icon: 'sparkles', desc: 'Kết hợp y học cổ truyền trong điều trị và phục hồi.' },
+  { name: 'Khoa Dinh dưỡng', icon: 'clipboard-list', desc: 'Tư vấn, can thiệp dinh dưỡng cho trẻ bệnh và trẻ khỏe.' },
 ]
+const SPECIALTIES = CENTERS.map((c) => c.name)
 
 // ─── Ban lãnh đạo & chuyên gia (dữ liệu thật) ───────────────
 // avatar để '' — DoctorTeam hiển thị chữ cái đầu; admin tải ảnh thật lên sau.
@@ -170,11 +187,27 @@ const POSTS = [
   { cat: 'Đào tạo - NCKH', thumb: 18, date: '2026-07-03', title: 'Đào tạo, chuyển giao kỹ thuật và định hướng phát triển chuyên sâu cho y tế tuyến tỉnh: Bệnh viện Nhi Trung ương làm việc và hỗ trợ chuyên môn cho Bệnh viện Nhi Hải Dương', excerpt: 'Bệnh viện hỗ trợ chuyên môn, chuyển giao kỹ thuật cho Bệnh viện Nhi Hải Dương.' },
   // Công tác xã hội
   { cat: 'Công tác xã hội', thumb: 19, date: '2026-07-02', title: 'Bệnh viện Nhi Trung ương hỗ trợ chuyên môn và trao tặng trang thiết bị y tế cho Bệnh viện Đa khoa tỉnh Sơn La', excerpt: 'Bệnh viện hỗ trợ chuyên môn và trao tặng trang thiết bị y tế cho Bệnh viện Đa khoa tỉnh Sơn La.' },
+  { cat: 'Công tác xã hội', thumb: 5, date: '2026-06-30', title: 'Báo Đội mang yêu thương đến với bệnh nhi tại Bệnh viện Nhi Trung ương', excerpt: 'Chương trình thiện nguyện mang yêu thương và những món quà đến với các bệnh nhi.' },
+  { cat: 'Công tác xã hội', thumb: 6, date: '2026-06-01', title: 'Ngày hội của bé 1/6 – Trao yêu thương, gửi trọn nụ cười đến các bệnh nhi', excerpt: 'Ngày hội 1/6 mang niềm vui và nụ cười đến các bệnh nhi đang điều trị.' },
+  { cat: 'Công tác xã hội', thumb: 7, date: '2026-05-28', title: 'Khánh thành sân chơi "Mát lành tuổi thơ" và trao tặng 30 ghế đá cho Bệnh viện Nhi Trung ương cơ sở 2', excerpt: 'Khánh thành sân chơi và trao tặng ghế đá phục vụ bệnh nhi và người nhà tại cơ sở 2.' },
+  { cat: 'Công tác xã hội', thumb: 8, date: '2026-05-20', title: 'Chương trình "Ngày hội của bé 2026"', excerpt: 'Thông tin về chương trình "Ngày hội của bé 2026" dành cho các bệnh nhi.' },
+  // Y học thường thức (bổ sung)
+  { cat: 'Y học thường thức', thumb: 4, date: '2026-07-04', title: 'Nguy cơ đuối nước tại bể bơi công cộng và khi học bơi', excerpt: 'Cảnh báo nguy cơ đuối nước tại bể bơi công cộng, khi học bơi và cách phòng tránh cho trẻ.' },
+  // Thông báo
+  { cat: 'Thông báo', thumb: 9, date: '2026-06-25', title: 'Thư mời tham gia nghiên cứu: Đánh giá kết quả điều trị di chứng do thiếu oxy não', excerpt: 'Thư mời tham gia nghiên cứu đánh giá kết quả điều trị di chứng do thiếu oxy não ở trẻ.' },
+  { cat: 'Thông báo', thumb: 10, date: '2026-06-15', title: 'Bệnh viện Nhi Trung ương và Sở Y tế tỉnh Sơn La ký kết biên bản ghi nhớ hợp tác phát triển hệ thống nhi khoa giai đoạn 2026 – 2031', excerpt: 'Ký kết biên bản ghi nhớ hợp tác phát triển hệ thống nhi khoa Sơn La giai đoạn 2026–2031.' },
 ]
 
 // ─── Section builders ───────────────────────────────────────
 type Sec = { type: string; config: Record<string, unknown> }
-const svc = (icon: string, label: string, link: string) => ({ id: `svc-${slugifyVi(label).slice(0, 28)}`, icon, label, link, color: '#0066cc' })
+const svc = (icon: string, label: string, link: string, description?: string) => ({
+  id: `svc-${slugifyVi(label).slice(0, 28)}`,
+  icon,
+  label,
+  link,
+  color: '#0066cc',
+  ...(description ? { description } : {}),
+})
 const stat = (number: string, label: string, icon: string) => ({ id: `stat-${slugifyVi(label).slice(0, 24)}`, number, label, icon, color: '#ffffff' })
 const faqItem = (question: string, answer: string) => ({ id: `faq-${slugifyVi(question).slice(0, 24)}`, question, answer })
 
@@ -410,16 +443,8 @@ async function main() {
     svc('syringe', 'Tiêm chủng Vaccine', '/dich-vu'),
     svc('ear', 'Cấy điện cực ốc tai', '/dich-vu'),
   ]
-  const CENTERS_8 = [
-    svc('baby', 'Trung tâm Sơ sinh', '/chuyen-khoa'),
-    svc('heart-pulse', 'Trung tâm Tim mạch', '/chuyen-khoa'),
-    svc('beaker', 'Nội tiết - Chuyển hóa - Di truyền', '/chuyen-khoa'),
-    svc('sparkles', 'Trung tâm Thần kinh', '/chuyen-khoa'),
-    svc('shield', 'Trung tâm Bệnh Nhiệt đới', '/chuyen-khoa'),
-    svc('activity', 'Trung tâm Hô hấp', '/chuyen-khoa'),
-    svc('stethoscope', 'Khoa Ngoại tổng hợp', '/chuyen-khoa'),
-    svc('clipboard-list', 'Khoa Thận và Lọc máu', '/chuyen-khoa'),
-  ]
+  const CENTERS_8 = CENTERS.slice(0, 8).map((c) => svc(c.icon, c.name, '/chuyen-khoa', c.desc))
+  const CENTERS_ALL = CENTERS.map((c) => svc(c.icon, c.name, '/chuyen-khoa', c.desc))
   const STATS_6 = [
     stat('57', 'Năm hình thành và phát triển', 'calendar'),
     stat('>100', 'PGS, TS, bác sĩ CKII', 'users'),
@@ -549,23 +574,7 @@ async function main() {
     { name: 'Chuyên khoa', description: 'Hệ thống trung tâm, khoa chuyên sâu của Bệnh viện Nhi Trung ương.', seoTitle: 'Chuyên khoa - Bệnh viện Nhi Trung ương' },
     [
       { type: 'hero', config: { title: 'Chuyên khoa & Trung tâm', subtitle: 'Hệ thống chuyên khoa toàn diện, đáp ứng mọi nhu cầu chăm sóc sức khỏe trẻ em', backgroundImage: HERO.specialties, overlayColor: '#003366', overlayOpacity: 50, height: 'md', cta1Label: 'Đăng ký khám', cta1Link: '/lien-he', cta2Label: '', cta2Link: '' } },
-      {
-        type: 'service_grid',
-        config: {
-          title: 'Các trung tâm & khoa', columns: 4,
-          items: [
-            ...CENTERS_8,
-            svc('sparkles', 'Trung tâm Ung thư', '/chuyen-khoa'),
-            svc('shield', 'Khoa Dự phòng & KSNK', '/chuyen-khoa'),
-            svc('activity', 'Điều trị tích cực Nội khoa', '/chuyen-khoa'),
-            svc('stethoscope', 'Khoa Gan mật', '/chuyen-khoa'),
-            svc('beaker', 'Khoa Chẩn đoán hình ảnh', '/chuyen-khoa'),
-            svc('smile', 'Khoa Răng - Hàm - Mặt', '/chuyen-khoa'),
-            svc('ear', 'Khoa Tai - Mũi - Họng', '/chuyen-khoa'),
-            svc('eye', 'Khoa Mắt', '/chuyen-khoa'),
-          ],
-        },
-      },
+      { type: 'service_grid', config: { title: `Các trung tâm & khoa (${CENTERS_ALL.length})`, columns: 4, items: CENTERS_ALL } },
       { type: 'team', config: { title: 'Đội ngũ chuyên gia', columns: 4, doctorIds: allActiveIds } },
       { type: 'news', config: { title: 'Tin chuyên môn', count: 3, categoryId: null, showViewAll: true } },
     ],
