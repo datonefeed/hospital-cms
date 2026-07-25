@@ -5,7 +5,7 @@ import { TopBar } from '@/components/topbar'
 import { Header } from '@/components/header'
 import { Navigation } from '@/components/navigation'
 import { Footer } from '@/components/footer'
-import { getPosts } from '@/actions/post.actions'
+import { getPosts, getCategories } from '@/actions/post.actions'
 
 export const dynamic = 'force-dynamic'
 
@@ -16,16 +16,27 @@ export const metadata: Metadata = {
 const PAGE_SIZE = 9
 
 interface NewsListPageProps {
-  searchParams: Promise<{ page?: string }>
+  searchParams: Promise<{ page?: string; category?: string }>
 }
 
 export default async function NewsListPage({ searchParams }: NewsListPageProps) {
-  const { page: pageParam } = await searchParams
+  const { page: pageParam, category: categoryParam } = await searchParams
   const currentPage = Math.max(1, Number(pageParam) || 1)
 
-  const allPosts = await getPosts({ status: 'PUBLISHED' })
+  const categories = await getCategories()
+  const activeCategory = categoryParam ? categories.find((c) => c.slug === categoryParam) : undefined
+
+  const allPosts = await getPosts({ status: 'PUBLISHED', ...(activeCategory ? { categoryId: activeCategory.id } : {}) })
   const totalPages = Math.max(1, Math.ceil(allPosts.length / PAGE_SIZE))
   const posts = allPosts.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+
+  // Giữ nguyên bộ lọc chuyên mục khi phân trang.
+  const pageHref = (p: number) =>
+    activeCategory ? `/tin-tuc?category=${activeCategory.slug}&page=${p}` : `/tin-tuc?page=${p}`
+
+  const chipBase = 'px-4 py-2 rounded-full text-sm font-medium border transition-colors whitespace-nowrap'
+  const chipActive = 'bg-primary text-white border-primary'
+  const chipIdle = 'border-gray-300 text-gray-700 hover:border-primary hover:text-primary'
 
   return (
     <main className="min-h-screen bg-background">
@@ -34,7 +45,27 @@ export default async function NewsListPage({ searchParams }: NewsListPageProps) 
       <Navigation />
 
       <div className="max-w-7xl mx-auto px-4 py-12">
-        <h1 className="text-3xl font-bold mb-10">Tin tức - Sự kiện</h1>
+        <h1 className="text-3xl font-bold mb-2">Tin tức - Sự kiện</h1>
+        <p className="text-muted-foreground mb-8">
+          {activeCategory ? `Chuyên mục: ${activeCategory.name}` : 'Cập nhật tin tức, thông báo và sự kiện mới nhất của bệnh viện'}
+        </p>
+
+        {/* Bộ lọc chuyên mục */}
+        <div className="flex flex-wrap gap-2 mb-10">
+          <Link href="/tin-tuc" prefetch={false} className={`${chipBase} ${!activeCategory ? chipActive : chipIdle}`}>
+            Tất cả
+          </Link>
+          {categories.map((c) => (
+            <Link
+              key={c.id}
+              href={`/tin-tuc?category=${c.slug}`}
+              prefetch={false}
+              className={`${chipBase} ${activeCategory?.id === c.id ? chipActive : chipIdle}`}
+            >
+              {c.name}
+            </Link>
+          ))}
+        </div>
 
         {posts.length === 0 ? (
           <p className="text-muted-foreground">Chưa có bài viết nào.</p>
@@ -77,7 +108,7 @@ export default async function NewsListPage({ searchParams }: NewsListPageProps) 
               return (
                 <Link
                   key={p}
-                  href={`/tin-tuc?page=${p}`}
+                  href={pageHref(p)}
                   prefetch={false}
                   className={`w-9 h-9 flex items-center justify-center rounded-md text-sm font-medium transition-colors ${
                     p === currentPage

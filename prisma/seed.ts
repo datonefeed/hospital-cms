@@ -480,31 +480,75 @@ async function main() {
     })
   }
 
-  // 7) Menu — xây lại HEADER / FOOTER / MOBILE
-  const headerItems = [
+  // 7) Menu — xây lại HEADER / FOOTER / MOBILE (hỗ trợ menu con 2 cấp)
+  // type: mặc định INTERNAL (target = slug trang, có thể kèm query như "tin-tuc?category=suc-khoe").
+  //       GROUP = nhóm cha không có link riêng. Tất cả target đều trỏ tới trang/route CÓ THẬT.
+  type MItem = { label: string; type?: 'INTERNAL' | 'GROUP' | 'EXTERNAL'; target?: string; children?: MItem[] }
+  const headerItems: MItem[] = [
     { label: 'Trang chủ', target: 'trang-chu' },
-    { label: 'Giới thiệu', target: 'gioi-thieu' },
+    {
+      label: 'Giới thiệu',
+      target: 'gioi-thieu',
+      children: [
+        { label: 'Giới thiệu chung', target: 'gioi-thieu' },
+        { label: 'Ban lãnh đạo', target: 'gioi-thieu-ban-lanh-dao' },
+        { label: 'Cơ cấu tổ chức', target: 'gioi-thieu-co-cau' },
+        { label: 'Đội ngũ chuyên gia', target: 'chuyen-khoa' },
+      ],
+    },
     { label: 'Chuyên khoa', target: 'chuyen-khoa' },
     { label: 'Dịch vụ', target: 'dich-vu' },
-    { label: 'Tin tức - Sự kiện', target: 'tin-tuc' },
-    { label: 'Cha mẹ cần biết', target: 'cha-me-can-biet' },
+    {
+      label: 'Tin tức - Sự kiện',
+      target: 'tin-tuc',
+      children: [
+        { label: 'Tất cả tin tức', target: 'tin-tuc' },
+        { label: 'Tin tức', target: 'tin-tuc?category=tin-tuc' },
+        { label: 'Thông báo', target: 'tin-tuc?category=thong-bao' },
+        { label: 'Sự kiện', target: 'tin-tuc?category=su-kien' },
+        { label: 'Sức khỏe', target: 'tin-tuc?category=suc-khoe' },
+        { label: 'Tuyển dụng', target: 'tin-tuc?category=tuyen-dung' },
+      ],
+    },
+    {
+      label: 'Cha mẹ cần biết',
+      target: 'cha-me-can-biet',
+      children: [
+        { label: 'Cẩm nang sức khỏe', target: 'tin-tuc?category=suc-khoe' },
+        { label: 'Câu hỏi thường gặp', target: 'cha-me-can-biet' },
+        { label: 'Quy trình khám bệnh', target: 'lien-he' },
+      ],
+    },
     { label: 'Liên hệ', target: 'lien-he' },
   ]
-  const footerItems = [
+  const footerItems: MItem[] = [
     { label: 'Giới thiệu', target: 'gioi-thieu' },
     { label: 'Dịch vụ', target: 'dich-vu' },
     { label: 'Tin tức - Sự kiện', target: 'tin-tuc' },
     { label: 'Liên hệ', target: 'lien-he' },
   ]
+
+  async function createMenuItems(menuId: string, items: MItem[], parentId: string | null = null) {
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i]
+      const created = await prisma.menuItem.create({
+        data: {
+          menuId,
+          label: it.label,
+          linkType: it.type ?? 'INTERNAL',
+          target: it.target ?? null,
+          order: i,
+          visible: true,
+          parentId,
+        },
+      })
+      if (it.children?.length) await createMenuItems(menuId, it.children, created.id)
+    }
+  }
   for (const position of ['HEADER', 'FOOTER', 'MOBILE'] as const) {
     const menu = await prisma.menu.upsert({ where: { position }, update: {}, create: { position } })
     await prisma.menuItem.deleteMany({ where: { menuId: menu.id } })
-    const items = position === 'FOOTER' ? footerItems : headerItems
-    for (let i = 0; i < items.length; i++) {
-      await prisma.menuItem.create({
-        data: { menuId: menu.id, label: items[i].label, linkType: 'INTERNAL', target: items[i].target, order: i, visible: true },
-      })
-    }
+    await createMenuItems(menu.id, position === 'FOOTER' ? footerItems : headerItems)
   }
 
   // 8) Các trang được quản lý — xây lại section mỗi lần seed
@@ -670,6 +714,91 @@ async function main() {
     ],
   )
 
+  // 8b-2) GIỚI THIỆU · Ban lãnh đạo
+  await buildPage(
+    'gioi-thieu-ban-lanh-dao',
+    { name: 'Ban lãnh đạo', description: 'Ban lãnh đạo và đội ngũ chuyên gia của Bệnh viện Nhi Hải Phòng.', seoTitle: 'Ban lãnh đạo - Bệnh viện Nhi Hải Phòng' },
+    [
+      {
+        type: 'hero',
+        config: {
+          title: 'Ban lãnh đạo',
+          subtitle: 'Những người dẫn dắt bằng tâm huyết và trách nhiệm vì sức khỏe trẻ em',
+          backgroundImage: HERO.about,
+          overlayColor: '#003366',
+          overlayOpacity: 50,
+          height: 'sm',
+          cta1Label: '', cta1Link: '', cta2Label: '', cta2Link: '',
+        },
+      },
+      {
+        type: 'text_image',
+        config: {
+          title: 'Đội ngũ lãnh đạo tận tâm',
+          content: para(
+            'Ban lãnh đạo Bệnh viện Nhi Hải Phòng gồm những giáo sư, tiến sĩ, bác sĩ đầu ngành, giàu kinh nghiệm quản lý và chuyên môn.',
+            'Với tinh thần trách nhiệm cao, ban lãnh đạo luôn định hướng phát triển bệnh viện theo hướng hiện đại, chuyên nghiệp và lấy người bệnh làm trung tâm.',
+          ),
+          image: img('1551190822-a9333d879b1f', 900, 700),
+          imagePosition: 'left',
+          buttonLabel: '', buttonLink: '',
+        },
+      },
+      { type: 'team', config: { title: 'Ban Giám đốc & Trưởng các trung tâm', columns: 4, doctorIds: featuredIds } },
+    ],
+  )
+
+  // 8b-3) GIỚI THIỆU · Cơ cấu tổ chức
+  await buildPage(
+    'gioi-thieu-co-cau',
+    { name: 'Cơ cấu tổ chức', description: 'Cơ cấu tổ chức các khoa, phòng, trung tâm của Bệnh viện Nhi Hải Phòng.', seoTitle: 'Cơ cấu tổ chức - Bệnh viện Nhi Hải Phòng' },
+    [
+      {
+        type: 'hero',
+        config: {
+          title: 'Cơ cấu tổ chức',
+          subtitle: 'Hệ thống khoa, phòng và trung tâm chuyên sâu',
+          backgroundImage: HERO.specialties,
+          overlayColor: '#003366',
+          overlayOpacity: 50,
+          height: 'sm',
+          cta1Label: '', cta1Link: '', cta2Label: '', cta2Link: '',
+        },
+      },
+      {
+        type: 'text_image',
+        config: {
+          title: 'Mô hình tổ chức chuyên sâu',
+          content: para(
+            'Bệnh viện được tổ chức thành các trung tâm và khoa chuyên sâu, phối hợp chặt chẽ nhằm mang lại dịch vụ chăm sóc toàn diện cho trẻ em.',
+            'Mỗi đơn vị đều được trang bị nhân lực và thiết bị phù hợp, bảo đảm chất lượng điều trị và sự an toàn cho người bệnh.',
+          ),
+          image: img('1519494026892-80bbd2d6fd0d', 900, 700),
+          imagePosition: 'right',
+          buttonLabel: 'Xem chuyên khoa', buttonLink: '/chuyen-khoa',
+        },
+      },
+      {
+        type: 'service_grid',
+        config: {
+          title: 'Các khoa, phòng, trung tâm',
+          columns: 3,
+          items: [
+            svc('baby', 'Trung tâm Sơ sinh', '/chuyen-khoa'),
+            svc('heart-pulse', 'Trung tâm Tim mạch', '/chuyen-khoa'),
+            svc('activity', 'Trung tâm Hô hấp', '/chuyen-khoa'),
+            svc('sparkles', 'Trung tâm Thần kinh', '/chuyen-khoa'),
+            svc('beaker', 'Nội tiết - Chuyển hóa - Di truyền', '/chuyen-khoa'),
+            svc('shield', 'Trung tâm Bệnh Nhiệt đới', '/chuyen-khoa'),
+            svc('stethoscope', 'Khoa Ngoại tổng hợp', '/chuyen-khoa'),
+            svc('clipboard-list', 'Khoa Thận - Lọc máu', '/chuyen-khoa'),
+            svc('smile', 'Nhi khoa tổng quát', '/chuyen-khoa'),
+          ],
+        },
+      },
+    ],
+  )
+
   // 8c) CHA MẸ CẦN BIẾT
   await buildPage(
     'cha-me-can-biet',
@@ -752,7 +881,8 @@ async function main() {
 
   console.log('✅ Seed nội dung đầy đủ thành công!')
   console.log(`   - ${DOCTORS.length} bác sĩ (${featuredIds.length} nổi bật), ${POSTS.length} bài viết, ${SPECIALTIES.length} chuyên khoa`)
-  console.log('   - Trang: trang-chu, chuyen-khoa, cha-me-can-biet, lien-he (đã dựng lại) · gioi-thieu, dich-vu (giữ nguyên)')
+  console.log('   - Menu HEADER/MOBILE có menu con 2 cấp (Giới thiệu, Tin tức, Cha mẹ cần biết)')
+  console.log('   - Trang: trang-chu, chuyen-khoa, cha-me-can-biet, lien-he, gioi-thieu-ban-lanh-dao, gioi-thieu-co-cau (đã dựng lại) · gioi-thieu, dich-vu (giữ nguyên)')
 }
 
 main()
