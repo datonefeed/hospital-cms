@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import { SessionProvider } from 'next-auth/react'
 import { Toaster } from 'sonner'
+import { getSettings } from '@/actions/setting.actions'
 import './globals.css'
 
 const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] })
@@ -11,27 +12,20 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 })
 
-export const metadata: Metadata = {
-  title: 'Bệnh viện Nhi Hải Dương - Sức khỏe trẻ thơ',
-  description: 'Bệnh viện Nhi Hải Dương - Chuyên cung cấp dịch vụ y tế chất lượng cao cho trẻ em',
-  generator: 'v0.app',
-  icons: {
-    icon: [
-      {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
-      },
-    ],
-    apple: '/apple-icon.png',
-  },
+// Đọc favicon/tên/mô tả từ Cài đặt (admin upload favicon tại Cài đặt → Thông tin chung).
+// Nếu chưa đặt favicon thì dùng /icon.svg mặc định trong public/.
+export async function generateMetadata(): Promise<Metadata> {
+  const s = await getSettings(['site_name', 'site_description', 'site_favicon'])
+  const name = s.site_name || 'Bệnh viện Nhi Trung ương'
+  const favicon = s.site_favicon?.trim()
+  return {
+    title: name,
+    description: s.site_description || undefined,
+    generator: 'v0.app',
+    icons: favicon
+      ? { icon: favicon, shortcut: favicon, apple: favicon }
+      : { icon: [{ url: '/icon.svg', type: 'image/svg+xml' }] },
+  }
 }
 
 export const viewport: Viewport = {
