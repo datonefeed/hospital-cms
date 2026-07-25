@@ -4,6 +4,7 @@ import { TopBar } from '@/components/topbar'
 import { Header } from '@/components/header'
 import { Navigation } from '@/components/navigation'
 import { Footer } from '@/components/footer'
+import { QuickActions } from '@/components/quick-actions'
 import { getPostBySlug } from '@/actions/post.actions'
 
 export const dynamic = 'force-dynamic'
@@ -84,6 +85,7 @@ export default async function PostPage({ params }: PostPageProps) {
       </article>
 
       <Footer />
+      <QuickActions />
     </main>
   )
 }

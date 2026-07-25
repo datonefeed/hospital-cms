@@ -4,6 +4,7 @@ import { TopBar } from '@/components/topbar'
 import { Header } from '@/components/header'
 import { Navigation } from '@/components/navigation'
 import { Footer } from '@/components/footer'
+import { QuickActions } from '@/components/quick-actions'
 import SectionRenderer from '@/components/landing/section-renderer'
 import { Reveal } from '@/components/landing/reveal'
 import { getPageBySlug } from '@/actions/page.actions'
@@ -45,6 +46,7 @@ export default async function LandingPage({ params }: LandingPageProps) {
         </Reveal>
       ))}
       <Footer />
+      <QuickActions />
     </main>
   )
 }
