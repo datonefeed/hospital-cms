@@ -1,6 +1,6 @@
 'use client'
 
-import { LayoutDashboard, Globe, FileText, Image, Menu, Settings, User, Stethoscope } from 'lucide-react'
+import { LayoutDashboard, Globe, FileText, Image, Menu, Settings, User, Stethoscope, Inbox } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useSession } from 'next-auth/react'
@@ -30,6 +30,7 @@ export function AdminSidebar({ mobileOpen = false, onMobileClose }: AdminSidebar
     { icon: LayoutDashboard, label: 'Tổng quan', href: '/admin', id: 'dashboard' },
     { icon: Globe, label: 'Quản lý Landing Page', href: '/admin/pages', id: 'pages' },
     { icon: FileText, label: 'Bài viết / Tin tức', href: '/admin/posts', id: 'posts' },
+    { icon: Inbox, label: 'Đăng ký & Góp ý', href: '/admin/submissions', id: 'submissions' },
     { icon: Stethoscope, label: 'Đội ngũ Bác sĩ', href: '/admin/doctors', id: 'doctors' },
     { icon: Image, label: 'Thư viện Media', href: '/admin/media', id: 'media' },
     { icon: Menu, label: 'Menu & Điều hướng', href: '/admin/menu', id: 'menu' },
@@ -62,7 +63,7 @@ export function AdminSidebar({ mobileOpen = false, onMobileClose }: AdminSidebar
             </div>
             <div>
               <h1 className="text-sm font-bold leading-tight">Bệnh viện Nhi</h1>
-              <p className="text-xs text-gray-300">Hải Dương</p>
+              <p className="text-xs text-gray-300">Trung ương</p>
             </div>
           </div>
         </div>

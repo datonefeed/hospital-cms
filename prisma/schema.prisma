@@ -213,6 +213,31 @@ model Setting {
   value String @db.Text
 }
 
+// ─── ĐĂNG KÝ KHÁM / GÓP Ý (form công khai) ──────
+
+model Submission {
+  id        String           @id @default(cuid())
+  type      SubmissionType   // APPOINTMENT (đăng ký khám) | FEEDBACK (góp ý)
+  name      String
+  phone     String
+  childName String?          // tên bé (đăng ký khám)
+  service   String?          // dịch vụ quan tâm (đăng ký khám)
+  unit      String?          // đơn vị liên quan (góp ý)
+  message   String?          @db.Text
+  status    SubmissionStatus @default(NEW) // NEW | HANDLED
+  createdAt DateTime         @default(now())
+}
+
+enum SubmissionType {
+  APPOINTMENT
+  FEEDBACK
+}
+
+enum SubmissionStatus {
+  NEW
+  HANDLED
+}
+
 // ─── ENUM DÙNG CHUNG ─────────────────────────────
 
 enum Status {
