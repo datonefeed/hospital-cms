@@ -17,6 +17,9 @@ out/
 build/
 dist/
 
+# File tải lên lưu trên đĩa máy chủ (nội dung người dùng, không đưa vào git)
+/public/uploads/
+
 # Environment variables (keep .env.example / .env.production.example)
 .env
 .env*.local

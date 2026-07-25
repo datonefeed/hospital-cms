@@ -2,7 +2,7 @@
 
 import { Upload } from 'lucide-react'
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react'
-import { useUploadThing } from '@/lib/uploadthing-client'
+import { uploadLocalFiles } from '@/lib/local-upload'
 
 export interface UploadZoneHandle {
   open: () => void
@@ -19,6 +19,7 @@ export const UploadZone = forwardRef<UploadZoneHandle, UploadZoneProps>(function
   const [isDragging, setIsDragging] = useState(false)
   const [uploadingFiles, setUploadingFiles] = useState<string[]>([])
   const [progress, setProgress] = useState(0)
+  const [isUploading, setIsUploading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -26,26 +27,22 @@ export const UploadZone = forwardRef<UploadZoneHandle, UploadZoneProps>(function
     open: () => inputRef.current?.click(),
   }))
 
-  const { startUpload, isUploading } = useUploadThing('mediaUploader', {
-    onUploadProgress: (p) => setProgress(p),
-    onClientUploadComplete: () => {
-      setUploadingFiles([])
-      setProgress(0)
-      onUploadComplete()
-    },
-    onUploadError: (e) => {
-      setUploadingFiles([])
-      setProgress(0)
-      setError(e.message || 'Tải file lên thất bại')
-    },
-  })
-
-  const handleFiles = (files: File[]) => {
+  const handleFiles = async (files: File[]) => {
     if (files.length === 0) return
     setError(null)
     setUploadingFiles(files.map((f) => f.name))
     setProgress(0)
-    startUpload(files)
+    setIsUploading(true)
+    try {
+      await uploadLocalFiles(files, setProgress)
+      onUploadComplete()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Tải file lên thất bại')
+    } finally {
+      setUploadingFiles([])
+      setProgress(0)
+      setIsUploading(false)
+    }
   }
 
   const handleDragOver = (e: React.DragEvent) => {

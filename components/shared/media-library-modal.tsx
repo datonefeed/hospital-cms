@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Label } from '@/components/ui/label'
 import { getMedia } from '@/actions/media.actions'
-import { useUploadThing } from '@/lib/uploadthing-client'
+import { uploadLocalFiles } from '@/lib/local-upload'
 
 interface MediaLibraryModalProps {
   open: boolean
@@ -20,6 +20,7 @@ interface MediaLibraryModalProps {
 export function MediaLibraryModal({ open, onOpenChange, onSelect }: MediaLibraryModalProps) {
   const [tab, setTab] = useState<'library' | 'upload'>('library')
   const [media, setMedia] = useState<Media[] | null>(null)
+  const [isUploading, setIsUploading] = useState(false)
 
   useEffect(() => {
     if (open) {
@@ -31,17 +32,20 @@ export function MediaLibraryModal({ open, onOpenChange, onSelect }: MediaLibrary
     }
   }, [open])
 
-  const { startUpload, isUploading } = useUploadThing('mediaUploader', {
-    onClientUploadComplete: (res) => {
-      if (res?.[0]) {
-        onSelect(res[0].ufsUrl)
+  const handleUpload = async (file: File) => {
+    setIsUploading(true)
+    try {
+      const uploaded = await uploadLocalFiles([file])
+      if (uploaded[0]) {
+        onSelect(uploaded[0].url)
         onOpenChange(false)
       }
-    },
-    onUploadError: (e) => {
-      toast.error(e.message || 'Tải ảnh lên thất bại. Vui lòng thử lại.')
-    },
-  })
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Tải ảnh lên thất bại. Vui lòng thử lại.')
+    } finally {
+      setIsUploading(false)
+    }
+  }
 
   const images = media?.filter((m) => m.type === 'IMAGE') ?? []
 
@@ -106,7 +110,7 @@ export function MediaLibraryModal({ open, onOpenChange, onSelect }: MediaLibrary
                 disabled={isUploading}
                 onChange={(e) => {
                   const file = e.target.files?.[0]
-                  if (file) startUpload([file])
+                  if (file) handleUpload(file)
                   e.target.value = ''
                 }}
               />
