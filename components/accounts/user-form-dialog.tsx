@@ -130,7 +130,7 @@ export function UserFormDialog({ open, onOpenChange, user, onSave }: UserFormDia
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="ten@benhviennhihaiduong.vn"
+                placeholder="ten@nch.gov.vn"
                 className="mt-1.5"
               />
             </div>
