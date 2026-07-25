@@ -236,7 +236,7 @@ export default function LoginPage() {
 
           {/* Footer */}
           <p className="text-center text-gray-500 text-xs mt-8">
-            © 2025 Bệnh viện Nhi Hải Dương. Bảo mật thông tin.
+            © 2026 Bệnh viện Nhi Trung ương. Bảo mật thông tin.
           </p>
         </div>
       </div>
