@@ -573,7 +573,7 @@ async function main() {
     })
     await prisma.section.deleteMany({ where: { pageId: page.id } })
     for (let i = 0; i < sections.length; i++) {
-      await prisma.section.create({ data: { pageId: page.id, type: sections[i].type, order: i, visible: true, config: sections[i].config } })
+      await prisma.section.create({ data: { pageId: page.id, type: sections[i].type, order: i, visible: true, config: sections[i].config as any } })
     }
   }
 
@@ -611,18 +611,60 @@ async function main() {
         },
       },
       {
-        type: 'hero',
+        type: 'hero_slider',
         config: {
-          title: 'BỆNH VIỆN NHI HẢI PHÒNG',
-          subtitle: 'Tận tâm · Chất lượng · Vì sức khỏe trẻ em thành phố Cảng',
-          backgroundImage: HERO.home,
-          overlayColor: '#003366',
-          overlayOpacity: 55,
           height: 'full',
-          cta1Label: 'Đặt lịch khám',
-          cta1Link: '/lien-he',
-          cta2Label: 'Tìm hiểu thêm',
-          cta2Link: '/gioi-thieu',
+          overlayColor: '#003366',
+          overlayOpacity: 50,
+          autoplay: true,
+          interval: 5,
+          slides: [
+            {
+              id: 'slide-1',
+              title: 'BỆNH VIỆN NHI HẢI PHÒNG',
+              subtitle: 'Tận tâm · Chất lượng · Vì sức khỏe trẻ em thành phố Cảng',
+              image: HERO.home,
+              ctaLabel: 'Đặt lịch khám',
+              ctaLink: '/lien-he',
+            },
+            {
+              id: 'slide-2',
+              title: 'Khám chữa bệnh chất lượng cao',
+              subtitle: 'Trang thiết bị hiện đại, quy trình khám nhanh gọn, chuyên nghiệp',
+              image: HERO.services,
+              ctaLabel: 'Xem dịch vụ',
+              ctaLink: '/dich-vu',
+            },
+            {
+              id: 'slide-3',
+              title: 'Đội ngũ chuyên gia hàng đầu',
+              subtitle: 'Giáo sư, tiến sĩ, bác sĩ giàu kinh nghiệm về nhi khoa',
+              image: HERO.about,
+              ctaLabel: 'Gặp bác sĩ',
+              ctaLink: '/chuyen-khoa',
+            },
+            {
+              id: 'slide-4',
+              title: 'Tiêm chủng an toàn cho bé',
+              subtitle: 'Đầy đủ vaccine, khám sàng lọc kỹ lưỡng, theo dõi sau tiêm',
+              image: HERO.parents,
+              ctaLabel: 'Tìm hiểu thêm',
+              ctaLink: '/dich-vu',
+            },
+          ],
+        },
+      },
+      {
+        type: 'service_grid',
+        config: {
+          title: 'Truy cập nhanh',
+          columns: 4,
+          items: [
+            svc('clock', 'Thời gian làm việc', '/lien-he'),
+            svc('stethoscope', 'Khám chất lượng cao', '/dich-vu'),
+            svc('clipboard-list', 'Quy trình khám bệnh', '/cha-me-can-biet'),
+            svc('syringe', 'Tiêm chủng vaccine', '/dich-vu'),
+          ],
         },
       },
       {
@@ -641,6 +683,23 @@ async function main() {
         },
       },
       {
+        type: 'service_grid',
+        config: {
+          title: 'Chuyên khoa tiêu biểu',
+          columns: 4,
+          items: [
+            svc('baby', 'Trung tâm Sơ sinh', '/chuyen-khoa'),
+            svc('heart-pulse', 'Trung tâm Tim mạch', '/chuyen-khoa'),
+            svc('activity', 'Trung tâm Hô hấp', '/chuyen-khoa'),
+            svc('sparkles', 'Trung tâm Thần kinh', '/chuyen-khoa'),
+            svc('beaker', 'Nội tiết - Chuyển hóa - Di truyền', '/chuyen-khoa'),
+            svc('shield', 'Trung tâm Bệnh Nhiệt đới', '/chuyen-khoa'),
+            svc('stethoscope', 'Khoa Ngoại tổng hợp', '/chuyen-khoa'),
+            svc('clipboard-list', 'Khoa Thận - Lọc máu', '/chuyen-khoa'),
+          ],
+        },
+      },
+      {
         type: 'stats',
         config: {
           title: 'Những con số ấn tượng',
@@ -648,13 +707,70 @@ async function main() {
             stat('40+', 'Năm hình thành & phát triển', 'calendar'),
             stat('100+', 'Bác sĩ, chuyên gia', 'users'),
             stat('1.500+', 'Lượt khám mỗi ngày', 'heart-pulse'),
+            stat('5.000+', 'Ca phẫu thuật mỗi năm', 'activity'),
+            stat('300+', 'Giường bệnh nội trú', 'clipboard-list'),
             stat('9', 'Chuyên khoa & trung tâm', 'stethoscope'),
           ],
         },
       },
       { type: 'team', config: { title: 'Đội ngũ chuyên gia', columns: 4, doctorIds: featuredIds } },
-      { type: 'news', config: { title: 'Tin tức - Sự kiện', count: 6, categoryId: null, showViewAll: true } },
-      { type: 'gallery', config: { title: 'Hình ảnh bệnh viện', columns: 3, images: GALLERY } },
+      {
+        type: 'news_tabs',
+        config: {
+          title: 'Tin tức - Sự kiện',
+          countPerTab: 4,
+          tabs: [
+            { id: 'tab-tin-tuc', label: 'Tin tức', categoryId: catByName.get('Tin tức') ?? null },
+            { id: 'tab-suc-khoe', label: 'Y học thường thức', categoryId: catByName.get('Sức khỏe') ?? null },
+            { id: 'tab-thong-bao', label: 'Thông báo', categoryId: catByName.get('Thông báo') ?? null },
+            { id: 'tab-su-kien', label: 'Sự kiện', categoryId: catByName.get('Sự kiện') ?? null },
+          ],
+        },
+      },
+      {
+        type: 'video',
+        config: {
+          title: 'Giới thiệu Bệnh viện Nhi Hải Phòng',
+          // PLACEHOLDER: video demo (open-license). Admin thay bằng video giới thiệu thật của bệnh viện.
+          videoUrl: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
+          thumbnail: '',
+          autoplay: false,
+        },
+      },
+      {
+        type: 'testimonials',
+        config: {
+          title: 'Lời cảm ơn từ người bệnh',
+          columns: 3,
+          items: [
+            {
+              id: 't-1',
+              quote:
+                'Con tôi nhập viện trong tình trạng nặng nhưng đã được các bác sĩ và điều dưỡng chăm sóc rất tận tình. Gia đình vô cùng biết ơn tập thể y bác sĩ của bệnh viện.',
+              author: 'Chị Nguyễn Thị H.',
+              role: 'Phụ huynh bé 3 tuổi',
+              avatar: '',
+            },
+            {
+              id: 't-2',
+              quote:
+                'Quy trình khám nhanh gọn, đội ngũ nhân viên thân thiện và chu đáo. Tôi thực sự yên tâm khi đưa con đến khám tại đây.',
+              author: 'Anh Trần Văn M.',
+              role: 'Phụ huynh',
+              avatar: '',
+            },
+            {
+              id: 't-3',
+              quote:
+                'Cảm ơn khoa Sơ sinh đã tận tâm cứu chữa và chăm sóc cho cháu bé sinh non của gia đình. Chúc bệnh viện ngày càng phát triển.',
+              author: 'Gia đình bé sơ sinh',
+              role: 'Người nhà bệnh nhi',
+              avatar: '',
+            },
+          ],
+        },
+      },
+      { type: 'gallery', config: { title: 'Thư viện ảnh', columns: 3, images: GALLERY } },
       {
         type: 'faq',
         config: {

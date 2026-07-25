@@ -113,11 +113,44 @@ export type AnnouncementConfig = {
   visible: boolean
 }
 
+// Hero dạng slider/carousel nhiều slide (banner đầu trang có nút prev/next + dots)
+export type HeroSliderConfig = {
+  slides: {
+    id: string
+    title: string
+    subtitle: string
+    image: string
+    ctaLabel: string
+    ctaLink: string
+  }[]
+  height: 'sm' | 'md' | 'lg' | 'full'
+  overlayColor: string
+  overlayOpacity: number
+  autoplay: boolean
+  interval: number // giây giữa các slide khi autoplay
+}
+
+// Tin tức dạng tab theo chuyên mục — mỗi tab lấy bài PUBLISHED của một chuyên mục
+export type NewsTabsConfig = {
+  title: string
+  countPerTab: number
+  tabs: { id: string; label: string; categoryId: string | null }[]
+}
+
+// Lời cảm ơn / thư tri ân — trích dẫn của bệnh nhân, người nhà
+export type TestimonialsConfig = {
+  title: string
+  columns: 2 | 3
+  items: { id: string; quote: string; author: string; role: string; avatar: string }[]
+}
+
 export type SectionType =
   | 'hero'
+  | 'hero_slider'
   | 'service_grid'
   | 'text_image'
   | 'news'
+  | 'news_tabs'
   | 'gallery'
   | 'video'
   | 'contact'
@@ -126,12 +159,15 @@ export type SectionType =
   | 'stats'
   | 'partners'
   | 'announcement'
+  | 'testimonials'
 
 export type SectionConfig =
   | HeroConfig
+  | HeroSliderConfig
   | ServiceGridConfig
   | TextImageConfig
   | NewsConfig
+  | NewsTabsConfig
   | GalleryConfig
   | VideoConfig
   | ContactConfig
@@ -140,6 +176,7 @@ export type SectionConfig =
   | StatsConfig
   | PartnersConfig
   | AnnouncementConfig
+  | TestimonialsConfig
 
 export type Section = {
   id: string

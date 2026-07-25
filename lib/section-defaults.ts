@@ -88,6 +88,42 @@ export function getDefaultSectionConfig(type: SectionType): Record<string, any> 
         link: '',
         visible: true,
       }
+    case 'hero_slider':
+      return {
+        slides: [
+          {
+            id: 'slide-1',
+            title: 'Tiêu đề slide 1',
+            subtitle: 'Mô tả ngắn gọn cho slide',
+            image: '',
+            ctaLabel: 'Tìm hiểu thêm',
+            ctaLink: '',
+          },
+        ],
+        height: 'full',
+        overlayColor: '#003366',
+        overlayOpacity: 45,
+        autoplay: true,
+        interval: 5,
+      }
+    case 'news_tabs':
+      return {
+        title: 'Tin tức - Sự kiện',
+        countPerTab: 4,
+        tabs: [{ id: 'tab-1', label: 'Chuyên mục', categoryId: null }],
+      }
+    case 'testimonials':
+      return {
+        title: 'Lời cảm ơn',
+        columns: 3,
+        items: Array.from({ length: 3 }, (_, i) => ({
+          id: `item-${i + 1}`,
+          quote: 'Lời cảm ơn của bệnh nhân/người nhà...',
+          author: 'Khách hàng',
+          role: '',
+          avatar: '',
+        })),
+      }
     default:
       return {}
   }

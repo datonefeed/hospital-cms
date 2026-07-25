@@ -4,6 +4,7 @@ import { Users, Newspaper } from 'lucide-react'
 import type { Section } from '@/contexts/page-builder-context'
 import { getDefaultSectionConfig } from '@/lib/section-defaults'
 import { HeroBanner } from '@/components/landing/sections/hero-banner'
+import { HeroSlider } from '@/components/landing/sections/hero-slider'
 import { ServiceGrid } from '@/components/landing/sections/service-grid'
 import { TextImage } from '@/components/landing/sections/text-image'
 import { Gallery } from '@/components/landing/sections/gallery'
@@ -13,6 +14,7 @@ import { FAQ } from '@/components/landing/sections/faq'
 import { Stats } from '@/components/landing/sections/stats'
 import { Partners } from '@/components/landing/sections/partners'
 import { AnnouncementBanner } from '@/components/landing/sections/announcement-banner'
+import { Testimonials } from '@/components/landing/sections/testimonials'
 
 /**
  * Preview thật của section ngay trong Page Builder (thay vì ô trống "Chỉnh sửa bên phải").
@@ -43,6 +45,8 @@ function renderSection(section: Section) {
   switch (section.type) {
     case 'hero':
       return <HeroBanner config={cfg} />
+    case 'hero_slider':
+      return <HeroSlider config={cfg} />
     case 'service_grid':
       return <ServiceGrid config={cfg} />
     case 'text_image':
@@ -61,6 +65,18 @@ function renderSection(section: Section) {
       return <Partners config={cfg} />
     case 'announcement':
       return <AnnouncementBanner config={cfg} />
+    case 'testimonials':
+      return <Testimonials config={cfg} />
+    case 'news_tabs': {
+      const tabCount = Array.isArray(cfg.tabs) ? cfg.tabs.length : 0
+      return (
+        <DataPlaceholder
+          icon={Newspaper}
+          label={cfg.title || 'Tin tức - Sự kiện'}
+          hint={`Hiển thị ${tabCount} tab chuyên mục, mỗi tab ${cfg.countPerTab || 4} bài mới nhất khi trang public hoạt động.`}
+        />
+      )
+    }
     case 'team': {
       const count = Array.isArray(cfg.doctorIds) ? cfg.doctorIds.length : 0
       return (
@@ -92,7 +108,7 @@ function renderSection(section: Section) {
 
 export function SectionPreview({ section }: { section: Section }) {
   // team/news là placeholder gọn — không cần thu nhỏ. Còn lại thu nhỏ để gọn trong canvas.
-  const isPlaceholder = section.type === 'team' || section.type === 'news'
+  const isPlaceholder = section.type === 'team' || section.type === 'news' || section.type === 'news_tabs'
   const content = renderSection(section)
   if (!content) {
     return (

@@ -66,7 +66,7 @@ model Section {
   id        String   @id @default(cuid())
   pageId    String
   page      Page     @relation(fields: [pageId], references: [id], onDelete: Cascade)
-  type      String   // "hero", "service_grid", "news", "gallery", "video", "contact", "team", "faq", "stats", "partners", "announcement", "text_image"
+  type      String   // "hero", "hero_slider", "service_grid", "news", "news_tabs", "gallery", "video", "contact", "team", "faq", "stats", "partners", "announcement", "text_image", "testimonials"
   order     Int
   visible   Boolean  @default(true)
   config    Json     // Toàn bộ nội dung/cấu hình của section

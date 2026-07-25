@@ -7,19 +7,24 @@ import type {
   FAQConfig,
   GalleryConfig,
   HeroConfig,
+  HeroSliderConfig,
   NewsConfig,
+  NewsTabsConfig,
   PartnersConfig,
   SectionType,
   ServiceGridConfig,
   StatsConfig,
   TeamConfig,
+  TestimonialsConfig,
   TextImageConfig,
   VideoConfig,
 } from '@/types'
 import { HeroBanner } from './sections/hero-banner'
+import { HeroSlider } from './sections/hero-slider'
 import { ServiceGrid } from './sections/service-grid'
 import { TextImage } from './sections/text-image'
 import { NewsList } from './sections/news-list'
+import { NewsTabs, type NewsTabData } from './sections/news-tabs'
 import { Gallery } from './sections/gallery'
 import { VideoSection } from './sections/video-section'
 import { ContactMap } from './sections/contact-map'
@@ -28,6 +33,7 @@ import { FAQ } from './sections/faq'
 import { Stats } from './sections/stats'
 import { Partners } from './sections/partners'
 import { AnnouncementBanner } from './sections/announcement-banner'
+import { Testimonials } from './sections/testimonials'
 
 /**
  * section.config là Json không có validation ở tầng DB — config cũ/lỗi có thể thiếu field
@@ -48,6 +54,9 @@ export default async function SectionRenderer({ section }: { section: Section })
     case 'hero':
       return <HeroBanner config={normalizeConfig<HeroConfig>(section.type, section.config)} />
 
+    case 'hero_slider':
+      return <HeroSlider config={normalizeConfig<HeroSliderConfig>(section.type, section.config)} />
+
     case 'service_grid':
       return <ServiceGrid config={normalizeConfig<ServiceGridConfig>(section.type, section.config)} />
 
@@ -63,6 +72,37 @@ export default async function SectionRenderer({ section }: { section: Section })
         take: Math.max(1, Math.min(cfg.count || 3, 12)),
       })
       return <NewsList title={cfg.title} showViewAll={cfg.showViewAll} posts={posts} />
+    }
+
+    case 'news_tabs': {
+      const cfg = normalizeConfig<NewsTabsConfig>(section.type, section.config)
+      const tabs = Array.isArray(cfg.tabs) ? cfg.tabs : []
+      const take = Math.max(1, Math.min(cfg.countPerTab || 4, 12))
+      const resolved: NewsTabData[] = await Promise.all(
+        tabs.map(async (t) => {
+          const tabPosts = await prisma.post.findMany({
+            where: { status: 'PUBLISHED', ...(t.categoryId ? { categoryId: t.categoryId } : {}) },
+            include: { category: true },
+            orderBy: { publishedAt: 'desc' },
+            take,
+          })
+          return {
+            id: t.id,
+            label: t.label,
+            posts: tabPosts.map((p) => ({
+              id: p.id,
+              slug: p.slug,
+              title: p.title,
+              excerpt: p.excerpt,
+              thumbnail: p.thumbnail,
+              categoryName: p.category?.name ?? null,
+              categoryColor: p.category?.color ?? null,
+              date: (p.publishedAt ?? p.createdAt).toLocaleDateString('vi-VN'),
+            })),
+          }
+        }),
+      )
+      return <NewsTabs title={cfg.title} tabs={resolved} />
     }
 
     case 'gallery':
@@ -97,6 +137,9 @@ export default async function SectionRenderer({ section }: { section: Section })
 
     case 'announcement':
       return <AnnouncementBanner config={normalizeConfig<AnnouncementConfig>(section.type, section.config)} />
+
+    case 'testimonials':
+      return <Testimonials config={normalizeConfig<TestimonialsConfig>(section.type, section.config)} />
 
     default:
       return null

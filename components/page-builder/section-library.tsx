@@ -5,9 +5,11 @@ import { getDefaultSectionConfig } from '@/lib/section-defaults'
 import type { SectionType } from '@/types'
 import {
   Zap,
+  GalleryHorizontal,
   Image,
   Grid3x3,
   FileText,
+  LayoutList,
   Images,
   Play,
   Mail,
@@ -16,6 +18,7 @@ import {
   TrendingUp,
   Link2,
   Bell,
+  Quote,
 } from 'lucide-react'
 
 interface SectionTemplate {
@@ -32,6 +35,13 @@ const SECTION_TEMPLATES: SectionTemplate[] = [
     label: 'Hero Banner',
     icon: <Zap size={20} />,
     description: 'Tiêu đề lớn với CTA',
+    color: 'bg-blue-50 hover:bg-blue-100',
+  },
+  {
+    id: 'hero_slider',
+    label: 'Hero Banner (Slider)',
+    icon: <GalleryHorizontal size={20} />,
+    description: 'Banner nhiều slide, tự chạy',
     color: 'bg-blue-50 hover:bg-blue-100',
   },
   {
@@ -53,6 +63,13 @@ const SECTION_TEMPLATES: SectionTemplate[] = [
     label: 'Danh sách tin tức',
     icon: <FileText size={20} />,
     description: 'Hiển thị tin tức',
+    color: 'bg-yellow-50 hover:bg-yellow-100',
+  },
+  {
+    id: 'news_tabs',
+    label: 'Tin tức (Tab chuyên mục)',
+    icon: <LayoutList size={20} />,
+    description: 'Tin theo tab chuyên mục',
     color: 'bg-yellow-50 hover:bg-yellow-100',
   },
   {
@@ -110,6 +127,13 @@ const SECTION_TEMPLATES: SectionTemplate[] = [
     icon: <Bell size={20} />,
     description: 'Banner thông báo',
     color: 'bg-amber-50 hover:bg-amber-100',
+  },
+  {
+    id: 'testimonials',
+    label: 'Lời cảm ơn',
+    icon: <Quote size={20} />,
+    description: 'Trích dẫn / thư tri ân',
+    color: 'bg-rose-50 hover:bg-rose-100',
   },
 ]
 
