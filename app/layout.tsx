@@ -1,6 +1,6 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import { Geist, Geist_Mono, Roboto, Open_Sans, Be_Vietnam_Pro, Montserrat } from 'next/font/google'
 import { SessionProvider } from 'next-auth/react'
 import { Toaster } from 'sonner'
 import { getSettings } from '@/actions/setting.actions'
@@ -12,6 +12,15 @@ const geistMono = Geist_Mono({
   variable: '--font-geist-mono',
   subsets: ['latin'],
 })
+
+// Các font cho tùy chọn "Chọn font chữ" (Cài đặt → Giao diện). next/font tự host font
+// (build tải về, người dùng cuối không cần truy cập Google Fonts). ThemeStyle sẽ chọn font
+// theo cài đặt bằng cách gán --font-sans = biến tương ứng.
+const roboto = Roboto({ weight: ['400', '500', '700'], subsets: ['vietnamese', 'latin'], variable: '--font-roboto', display: 'swap' })
+const openSans = Open_Sans({ subsets: ['vietnamese', 'latin'], variable: '--font-open-sans', display: 'swap' })
+const beVietnam = Be_Vietnam_Pro({ weight: ['400', '500', '600', '700'], subsets: ['vietnamese', 'latin'], variable: '--font-be-vietnam', display: 'swap' })
+const montserrat = Montserrat({ subsets: ['latin', 'latin-ext'], variable: '--font-montserrat', display: 'swap' })
+const fontVars = [roboto.variable, openSans.variable, beVietnam.variable, montserrat.variable].join(' ')
 
 // Đọc favicon/tên/mô tả từ Cài đặt (admin upload favicon tại Cài đặt → Thông tin chung).
 // Nếu chưa đặt favicon thì dùng /icon.svg mặc định trong public/.
@@ -43,7 +52,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="vi" className={`${geistSans.variable} ${geistMono.variable} bg-background`}>
+    <html lang="vi" className={`${geistSans.variable} ${geistMono.variable} ${fontVars} bg-background`}>
       <body className="font-sans antialiased">
         <ThemeStyle />
         <SessionProvider>{children}</SessionProvider>
