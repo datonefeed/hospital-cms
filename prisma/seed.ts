@@ -198,6 +198,101 @@ const POSTS = [
   { cat: 'Thông báo', thumb: 10, date: '2026-06-15', title: 'Bệnh viện Nhi Trung ương và Sở Y tế tỉnh Sơn La ký kết biên bản ghi nhớ hợp tác phát triển hệ thống nhi khoa giai đoạn 2026 – 2031', excerpt: 'Ký kết biên bản ghi nhớ hợp tác phát triển hệ thống nhi khoa Sơn La giai đoạn 2026–2031.' },
 ]
 
+// ─── Toàn văn một số bài (lấy từ trang gốc) — khớp theo chuỗi trong tiêu đề ───
+const FULL_BODIES: { match: string; html: string }[] = [
+  {
+    match: 'đuối nước',
+    html:
+      '<p>Chỉ trong 2 tháng mùa hè, Bệnh viện Nhi Trung ương đã tiếp nhận khoảng 20 trường hợp trẻ đuối nước, với hậu quả từ tử vong đến di chứng thần kinh không hồi phục.</p>' +
+      '<h3>Những nguyên nhân chính</h3>' +
+      '<ul><li><strong>Chủ quan về kỹ năng bơi:</strong> cha mẹ tin tưởng quá mức vào khả năng bơi của trẻ, bỏ qua rủi ro va chạm, xô đẩy hoặc chấn thương đầu trong bể bơi đông.</li>' +
+      '<li><strong>Lớp học bơi quá đông:</strong> giáo viên khó giám sát toàn diện khi phải hướng dẫn nhiều học viên cùng lúc.</li>' +
+      '<li><strong>Phó mặc trách nhiệm:</strong> nhiều phụ huynh rời khỏi khu vực bể bơi hoặc mải dùng điện thoại vì cho rằng đã có người giám sát.</li>' +
+      '<li><strong>Nhân lực cứu hộ chưa đủ năng lực:</strong> nhiều bể bơi thiếu nhân viên cứu hộ có kỹ năng cấp cứu chuyên nghiệp.</li></ul>' +
+      '<h3>Cấp cứu đúng cách</h3>' +
+      '<p>Tuyệt đối không dốc ngược trẻ lên vai và chạy. Thay vào đó cần thực hiện hồi sức tim phổi ngay lập tức, vì não chỉ chịu đựng thiếu oxy tối đa 4–5 phút.</p>',
+  },
+  {
+    match: 'kéo giãn 1 milimet',
+    html:
+      '<p>Dính liền sớm khớp sọ trán – đỉnh một bên là dị tật bẩm sinh hiếm gặp, khiến khuôn mặt biến dạng bất đối xứng, trán bẹt và lõm vào trong. Tình trạng này có thể ảnh hưởng đến sự phát triển của hộp sọ, nền sọ, vòm sọ và gây các biến dạng thứ phát như lệch mũi, loạn thị, lác hoặc tăng áp lực nội sọ.</p>' +
+      '<h3>Phương pháp điều trị hiện đại</h3>' +
+      '<p>Thay vì phẫu thuật truyền thống cần can thiệp rộng, Bệnh viện Nhi Trung ương triển khai kỹ thuật kéo giãn phức hợp trán – ổ mắt. Thiết bị được kích hoạt hai lần mỗi ngày (0,5 mm mỗi lần), tổng tốc độ 1 mm/ngày. Khi đạt mục tiêu (trung bình 30 mm), quá trình dừng để xương mới ổn định trong 3 tháng trước khi tháo thiết bị.</p>' +
+      '<h3>Ưu điểm nổi bật</h3>' +
+      '<p>Kỹ thuật có thể áp dụng sớm từ 6 tháng tuổi, giảm khuyết xương và tái phát biến dạng, cho phép mô mềm thích nghi dần. Cơ thể tự hình thành xương mới trong quá trình kéo giãn, mang lại hiệu quả thẩm mỹ cao hơn so với đại phẫu truyền thống.</p>',
+  },
+  {
+    match: 'Mất kết nối',
+    html:
+      '<p>Bài viết phân tích các nguyên nhân khiến cha mẹ và trẻ vị thành niên (10–19 tuổi) dần xa cách và đề xuất giải pháp tăng sự gắn kết.</p>' +
+      '<h3>Các yếu tố dẫn đến mất kết nối</h3>' +
+      '<ul><li><strong>Giao tiếp không hiệu quả:</strong> cha mẹ thường phê bình hoặc áp đặt, trong khi trẻ khó diễn đạt cảm xúc.</li>' +
+      '<li><strong>Khác biệt thế hệ:</strong> người lớn ưu tiên ổn định và kỷ luật, còn trẻ coi trọng sáng tạo và tự do.</li>' +
+      '<li><strong>Thiếu thời gian chất lượng:</strong> công việc, công nghệ và lịch trình hạn chế thời gian cha mẹ – con.</li>' +
+      '<li><strong>Tác động của công nghệ:</strong> mạng xã hội gây xung đột về thời lượng sử dụng và quyền riêng tư.</li></ul>' +
+      '<h3>Giải pháp</h3>' +
+      '<p>Cha mẹ nên hiểu tính cách của bản thân và con, xây dựng không gian an toàn, tôn trọng trong gia đình và quản lý cảm xúc chung để tăng sự kết nối.</p>',
+  },
+  {
+    match: 'Teo thực quản',
+    html:
+      '<p>Teo thực quản là một dị tật bẩm sinh của đường tiêu hóa. Theo thống kê, cứ khoảng 3.000 trẻ sinh ra sống thì có 1 trẻ mắc teo thực quản.</p>' +
+      '<h3>Dấu hiệu cảnh báo</h3>' +
+      '<p>Trẻ có thể sặc khi bú, trào dịch nước bọt, tím tái. Khoảng 30% bệnh nhi mắc kèm các dị tật bẩm sinh khác liên quan đến tim, cột sống, hệ tiết niệu hoặc chi thể.</p>' +
+      '<h3>Chẩn đoán và điều trị</h3>' +
+      '<p>Bệnh hoàn toàn có thể được chẩn đoán sớm từ thời kỳ bào thai và chẩn đoán chính xác ngay sau sinh. Bệnh nhi cần phẫu thuật sớm để tái lập lưu thông tiêu hóa và cắt đường rò sang đường thở.</p>' +
+      '<p>Mỗi năm Bệnh viện Nhi Trung ương phẫu thuật khoảng 50–60 bệnh nhi teo thực quản, trong đó 20–30 ca phẫu thuật nội soi với tỷ lệ thành công tương đương các trung tâm y khoa lớn trên thế giới.</p>',
+  },
+  {
+    match: 'Tận tâm – Chất lượng – Vì sức khỏe',
+    html:
+      '<h3>Lịch sử hình thành</h3>' +
+      '<p>Bệnh viện Nhi Trung ương được thành lập ngày 14/7/1969 với tên Viện Bảo vệ sức khỏe trẻ em, trên nền tảng Khoa Nhi của Bệnh viện Bạch Mai. Năm 1981, công trình “Bệnh viện Nhi Việt Nam – Thụy Điển” được khánh thành tại số 18, ngõ 879 đường La Thành, Hà Nội. Năm 2016 xây dựng tòa nhà 15 tầng hiện đại; ngày 1/6/2026, cơ sở 2 tại xã Kiều Phú chính thức hoạt động.</p>' +
+      '<h3>Những thành tựu nổi bật</h3>' +
+      '<ul><li>Khám chữa bệnh: xử lý thành công nhiều ca bệnh phức tạp bằng công nghệ tiên tiến.</li>' +
+      '<li>Chỉ đạo tuyến: hỗ trợ chuyên môn cho 27 bệnh viện vệ tinh.</li>' +
+      '<li>Đào tạo: cơ sở thực hành chính cho 11 trường đại học với hàng trăm khóa mỗi năm.</li>' +
+      '<li>Nghiên cứu khoa học: trên 200 bài báo khoa học mỗi năm.</li>' +
+      '<li>Hợp tác quốc tế: mạng lưới với 25 quốc gia trên 5 châu lục.</li></ul>' +
+      '<p>Bệnh viện cam kết làm chủ kỹ thuật cao, nâng cao chất lượng điều trị bệnh hiếm, bệnh phức tạp và xây dựng đội ngũ nhân lực chất lượng cao, hướng tới trở thành trung tâm nhi khoa chuyên sâu hàng đầu khu vực.</p>',
+  },
+  {
+    match: 'budesonide',
+    html:
+      '<p>Một thử nghiệm lâm sàng ngẫu nhiên cho thấy budesonide–formoterol giúp giảm 45% tần suất cơn hen kịch phát so với salbutamol ở trẻ 5–15 tuổi mắc hen phế quản mức độ nhẹ.</p>' +
+      '<h3>Thiết kế nghiên cứu</h3>' +
+      '<p>Nghiên cứu tiến hành tại 15 trung tâm ở New Zealand trong 52 tuần, gồm 360 trẻ chia hai nhóm: budesonide–formoterol (179 trẻ) và salbutamol (181 trẻ).</p>' +
+      '<h3>Kết quả chính</h3>' +
+      '<p>Tần suất cơn hen cấp thấp hơn đáng kể ở nhóm budesonide–formoterol: 0,23 so với 0,41 cơn/trẻ/năm (RR = 0,55). Hiệu quả cao hơn ở nhóm trẻ 12–15 tuổi, bé nam và FeNO ≥ 44 ppb. Không có khác biệt về biến cố bất lợi giữa hai nhóm.</p>',
+  },
+  {
+    match: 'Teikyo',
+    html:
+      '<p>Bệnh viện Nhi Trung ương tiếp đón đoàn gồm 3 giảng viên và 8 sinh viên y khoa Trường Đại học Teikyo (Nhật Bản) trong tuần 13–17/7/2026, trong khuôn khổ chương trình hợp tác đào tạo nhân lực y khoa giữa hai bên.</p>' +
+      '<p>Đoàn do GS.TS. Yoshino Yusuke – Giám đốc Viện Quốc tế Châu Á về Kiểm soát bệnh truyền nhiễm dẫn đầu. Trong một tuần, sinh viên tham quan và thực tập tại nhiều khoa, trung tâm chuyên sâu như Sơ sinh, Tim mạch, Hô hấp, Bệnh Nhiệt đới… và tiếp cận các ca bệnh điển hình dưới sự hướng dẫn của chuyên gia.</p>' +
+      '<p>Hai bên đã ký Biên bản ghi nhớ (MOU) từ năm 2018. GS.TS. Trần Minh Điển – Giám đốc bệnh viện bày tỏ mong muốn tiếp tục mở rộng các chương trình đào tạo và nghiên cứu chuyên sâu.</p>',
+  },
+  {
+    match: 'Ngày hội của bé 1/6',
+    html:
+      '<p>Nhân dịp Quốc tế Thiếu nhi 1/6, Bệnh viện Nhi Trung ương tổ chức chương trình “Ngày hội của bé” mang lại niềm vui cho các bệnh nhi đang điều trị.</p>' +
+      '<h3>Các hoạt động chính</h3>' +
+      '<p>Sự kiện diễn ra chiều 28/5 tại Hội trường J với nhiều tiết mục ca múa nhạc, xiếc, ảo thuật, giao lưu nghệ thuật trong không gian trang trí rực rỡ.</p>' +
+      '<h3>Hỗ trợ thiết thực</h3>' +
+      '<p>Bệnh viện cung cấp “phiếu mua hàng 0 đồng” cho bệnh nhi và gia đình; có 24 gian hàng từ các nhà hảo tâm cung cấp sách, đồ chơi, bánh kẹo, sữa và các dịch vụ cắt tóc, vẽ tranh. Tổng giá trị hỗ trợ viện phí, suất ăn và dịch vụ lên đến khoảng 2 tỷ đồng.</p>',
+  },
+  {
+    match: 'khóa 22',
+    html:
+      '<p>Ngày 17/7/2026, Bệnh viện Nhi Trung ương khai giảng lớp “Điều dưỡng Nhi đa khoa” khóa 22 với 23 học viên đến từ nhiều trường như Đại học Y Hà Nội, Đại học Thăng Long, Cao đẳng Y tế Hà Nội.</p>' +
+      '<p>Khóa học kéo dài 6 tháng (7/2026 – 1/2027) với 1.040 tiết, kết hợp lý thuyết và thực hành: kỹ năng giao tiếp, kiểm soát nhiễm khuẩn, kỹ thuật điều dưỡng nhi khoa, cấp cứu nhi khoa và thực hành lâm sàng tại 8 khoa/trung tâm.</p>' +
+      '<p>Sau khi hoàn thành, học viên nhận Giấy xác nhận thời gian thực hành 6 tháng và Chứng chỉ đào tạo liên tục Điều dưỡng Nhi đa khoa.</p>',
+  },
+]
+function bodyFor(title: string): string | null {
+  return FULL_BODIES.find((b) => title.includes(b.match))?.html ?? null
+}
+
 // ─── Section builders ───────────────────────────────────────
 type Sec = { type: string; config: Record<string, unknown> }
 const svc = (icon: string, label: string, link: string, description?: string) => ({
@@ -321,10 +416,12 @@ async function main() {
         title: p.title,
         slug,
         excerpt: p.excerpt,
-        content: para(
-          p.excerpt,
-          'Nội dung chi tiết bài viết sẽ được cập nhật. Vui lòng theo dõi website Bệnh viện Nhi Trung ương để biết thêm thông tin.',
-        ),
+        content:
+          bodyFor(p.title) ??
+          para(
+            p.excerpt,
+            'Nội dung chi tiết bài viết sẽ được cập nhật. Vui lòng theo dõi website Bệnh viện Nhi Trung ương để biết thêm thông tin.',
+          ),
         thumbnail: img(NEWS_THUMBS[p.thumb % NEWS_THUMBS.length], 800, 500),
         status: 'PUBLISHED',
         categoryId: catByName.get(p.cat) ?? null,
