@@ -1,6 +1,6 @@
 'use client'
 
-import { LayoutDashboard, Globe, FileText, Image, Menu, Settings, User, Stethoscope, Inbox } from 'lucide-react'
+import { LayoutDashboard, Globe, FileText, Image, Menu, Settings, User, Stethoscope, Inbox, BookOpen } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useSession } from 'next-auth/react'
@@ -36,6 +36,7 @@ export function AdminSidebar({ mobileOpen = false, onMobileClose }: AdminSidebar
     { icon: Menu, label: 'Menu & Điều hướng', href: '/admin/menu', id: 'menu' },
     { icon: Settings, label: 'Cài đặt website', href: '/admin/settings', id: 'settings' },
     { icon: User, label: 'Tài khoản', href: '/admin/account', id: 'account' },
+    { icon: BookOpen, label: 'Hướng dẫn sử dụng', href: '/admin/huong-dan', id: 'guide' },
   ]
 
   const isActive = (href: string) => {
