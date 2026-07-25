@@ -288,6 +288,117 @@ const FULL_BODIES: { match: string; html: string }[] = [
       '<p>Khóa học kéo dài 6 tháng (7/2026 – 1/2027) với 1.040 tiết, kết hợp lý thuyết và thực hành: kỹ năng giao tiếp, kiểm soát nhiễm khuẩn, kỹ thuật điều dưỡng nhi khoa, cấp cứu nhi khoa và thực hành lâm sàng tại 8 khoa/trung tâm.</p>' +
       '<p>Sau khi hoàn thành, học viên nhận Giấy xác nhận thời gian thực hành 6 tháng và Chứng chỉ đào tạo liên tục Điều dưỡng Nhi đa khoa.</p>',
   },
+  {
+    match: 'Nhìn lại 57 năm',
+    html:
+      '<p>Nhân kỷ niệm 57 năm thành lập (1969–2026), bài viết kể lại hành trình của bệnh viện qua câu chuyện của nhiều thế hệ thầy thuốc.</p>' +
+      '<p><strong>PGS.TS. Tạ Anh Tuấn</strong> (Khoa Điều trị tích cực Nội khoa) nhớ về những ngày đầu chỉ hơn 10 giường bệnh, máy thở hạn chế, các bác sĩ phải luân phiên bóp bóng duy trì hô hấp cho bệnh nhi.</p>' +
+      '<p><strong>TS.BS. Nguyễn Thị Hương Giang</strong> (Khoa Phục hồi chức năng) chia sẻ ý nghĩa sâu sắc khi giúp trẻ khuyết tật. <strong>ĐDCKI. Vũ Thị Mai Hương</strong> (Trung tâm Sơ sinh) gắn bó từ 1994, với ký ức hành trình 97 ngày chăm sóc một bé gái sinh non.</p>' +
+      '<p>Sức mạnh của bệnh viện đến từ hơn 2.200 viên chức, người lao động với sự đoàn kết, tri thức và khát vọng vì sức khỏe trẻ em Việt Nam.</p>',
+  },
+  {
+    match: 'Sở Y tế tỉnh Sơn La ký kết',
+    html:
+      '<p>Bệnh viện Nhi Trung ương ký kết biên bản ghi nhớ với Sở Y tế tỉnh Sơn La phát triển hệ thống nhi khoa giai đoạn 2026–2031, hợp tác toàn diện về chăm sóc sức khỏe trẻ em.</p>' +
+      '<h3>Hoạt động trong chuyến công tác 17–18/6/2026</h3>' +
+      '<ul><li>Khám bệnh cộng đồng cho 300 trẻ tại xã Yên Châu, phát hiện 135 ca bệnh (chủ yếu suy dinh dưỡng, sâu răng, viêm đường hô hấp).</li>' +
+      '<li>Tư vấn tổ chức hệ thống nhi khoa và phát triển kỹ thuật chuyên sâu.</li>' +
+      '<li>Trao tặng trang thiết bị y tế cho cơ sở y tế địa phương.</li>' +
+      '<li>Đào tạo cán bộ về hồi sức, tiêu hóa, huyết học nhi khoa.</li></ul>' +
+      '<p>Mục tiêu hợp tác hướng tới xây dựng năng lực bền vững cho toàn hệ thống y tế địa phương.</p>',
+  },
+  {
+    match: 'Đài Loan',
+    html:
+      '<p>Từ ngày 8–13/6/2026, đoàn công tác do GS.TS. Trần Minh Điển dẫn đầu thăm và làm việc tại các bệnh viện nhi hàng đầu Đài Loan.</p>' +
+      '<p>Đoàn gồm lãnh đạo và đại diện nhiều trung tâm chuyên khoa (Tim mạch, Hô hấp, Ung thư, Miễn dịch – Dị ứng – Khớp), tham quan ba bệnh viện nhi tiêu biểu: MacKay, Đại học Quốc gia Đài Loan và Chang Gung.</p>' +
+      '<p>Điểm nổi bật là ký kết Biên bản ghi nhớ (MOU) với Bệnh viện Chang Gung ngày 11/6, mở ra cơ hội đào tạo và nghiên cứu khoa học nhi khoa, tiếp cận mô hình quản lý tiên tiến và kỹ thuật hiện đại.</p>',
+  },
+  {
+    match: 'Thứ Sáu Xanh',
+    html:
+      '<p>Nhân kỷ niệm 97 năm Ngày thành lập Công đoàn Việt Nam (28/7/1929–28/7/2026), Công đoàn Bệnh viện Nhi Trung ương tổ chức chuỗi hoạt động “Thứ Sáu Xanh” tại Cơ sở 2, xây dựng môi trường làm việc xanh và gắn kết cán bộ, viên chức.</p>' +
+      '<ul><li><strong>“Đổi pin cũ lấy sen đá”:</strong> phối hợp Ngân hàng UOB thu gom pin đã qua sử dụng, nâng cao ý thức bảo vệ môi trường.</li>' +
+      '<li><strong>“Trà chiều – Chạm vị”:</strong> không gian để nhân viên thư giãn, chia sẻ và gắn kết giữa các khoa phòng.</li>' +
+      '<li><strong>Vệ sinh khuôn viên:</strong> chỉnh trang cảnh quan, xây dựng môi trường văn minh, thân thiện.</li></ul>' +
+      '<p>Theo TS.BS. Cao Việt Tùng – Phó Giám đốc, màu xanh là biểu tượng của chất lượng chuyên môn, sự an toàn của người bệnh và tinh thần đoàn kết.</p>',
+  },
+  {
+    match: 'insulin',
+    html:
+      '<h3>Đặt vấn đề</h3><p>Đái tháo đường type 1 (T1D) là bệnh tự miễn với tỷ lệ mắc mới gia tăng toàn cầu. Nghiên cứu POInT đánh giá hiệu quả và độ an toàn của liệu pháp miễn dịch insulin đường uống trong ngăn ngừa hình thành tự kháng thể đảo tụy.</p>' +
+      '<h3>Phương pháp</h3><p>Thử nghiệm đa trung tâm, mù đôi, ngẫu nhiên tại 7 trung tâm ở Đức, Ba Lan, Thụy Điển, Bỉ và Anh; trên trẻ 4–7 tháng tuổi nguy cơ cao (HLA DR4-DQ8, điểm nguy cơ đa gen cao).</p>' +
+      '<h3>Kết quả</h3><p>Từ 7/2017–2/2021, 1.050 trẻ được phân ngẫu nhiên (insulin 528, chứng 522). Tỷ lệ xuất hiện ≥2 tự kháng thể là 10% (insulin) so với 9% (chứng) — không khác biệt. Ở nhóm đã có ≥2 tự kháng thể, tỷ lệ không mắc T1D sau 3 năm cao hơn ở nhóm insulin (63,2% so với 35,5%; p=0,048).</p>' +
+      '<h3>Kết luận</h3><p>Insulin đường uống liều cao không ngăn ngừa xuất hiện tự kháng thể, nhưng có thể làm chậm tiến triển T1D ở trẻ đã khởi phát tự miễn, nhất là nhóm có genotype nhạy cảm. (Nguồn: The Lancet 2025.)</p>',
+  },
+  {
+    match: 'probiotic',
+    html:
+      '<h3>Bối cảnh</h3><p>Viêm phổi liên quan thở máy (VAP) là nhiễm khuẩn bệnh viện phổ biến, nghiêm trọng tại khoa hồi sức sơ sinh (NICU), làm tăng gánh nặng bệnh tật và tử vong. Một số nghiên cứu cho thấy men vi sinh (probiotic) có thể giảm viêm ruột hoại tử và nhiễm khuẩn huyết khởi phát muộn ở trẻ sinh non.</p>' +
+      '<h3>Phương pháp</h3><p>Nghiên cứu RCT tại NICU, Đại học Tanta (Ai Cập), 5/2023–5/2024, 80 trẻ chia hai nhóm: chứng (40) và probiotic (40, bổ sung Bifidobacterium animalis subsp. lactis BB-12, 1×10⁹ CFU, 2 lần/ngày qua ống thông dạ dày).</p>' +
+      '<h3>Kết quả & Kết luận</h3><p>Tỷ lệ VAP giảm đáng kể ở nhóm probiotic (p=0,017; OR=0,28), giảm 72% nguy cơ mắc VAP, cải thiện dung nạp ăn, rút ngắn thời gian thở máy và nằm viện. Men vi sinh là liệu pháp phòng ngừa VAP hiệu quả, an toàn, chi phí thấp; cần thêm nghiên cứu cỡ mẫu lớn.</p>',
+  },
+  {
+    match: 'morphine',
+    html:
+      '<p>Nghiên cứu khám phá đặc điểm dược động học và yếu tố di truyền ảnh hưởng đến hiệu quả morphine đường uống ở trẻ em khỏe mạnh.</p>' +
+      '<h3>Phương pháp</h3><p>13 trẻ (5–17 tuổi) không có tiền sử bệnh lý nhận một liều đơn morphine uống (0,5 mg/kg, tối đa 20 mg) trước thủ thuật; lấy mẫu máu phân tích dược động học và kiểu gen.</p>' +
+      '<h3>Kết quả</h3><p>Morphine có thời gian bán thải ~75 phút; chất chuyển hóa có hoạt tính M6G kéo dài hơn 170 phút; mức đau giảm từ 6 xuống 2 điểm sau 90 phút. Biến thể rs563649 trên gen OPRM1 liên quan đến giảm đáp ứng giảm đau với opioid.</p>' +
+      '<p>Nghiên cứu nhấn mạnh vai trò của chất chuyển hóa có hoạt tính và yếu tố di truyền trong tối ưu liều morphine cho trẻ.</p>',
+  },
+  {
+    match: 'PEWS',
+    html:
+      '<p>Ngày 9/6/2026, Bệnh viện Nhi Trung ương tiếp đón đoàn chuyên gia Chương trình PEWS (Hệ thống cảnh báo sớm nhi khoa) của Bệnh viện Nghiên cứu trẻ em St. Jude (Hoa Kỳ), tăng cường hợp tác trong phát hiện sớm dấu hiệu nặng ở bệnh nhi ung thư.</p>' +
+      '<p>Đoàn làm việc với Ban Giám đốc và nhân viên y tế về triển khai Hệ thống cảnh báo sớm Nhi khoa, đào tạo hồi sức cấp cứu nhi khoa, hướng dẫn chấm điểm PEWS và giải đáp các trường hợp khó đánh giá; tham quan Trung tâm Ung thư, các khoa điều trị tích cực và Khoa Huyết học lâm sàng.</p>' +
+      '<p>Hoạt động hướng tới nâng cao chất lượng điều trị, mục tiêu nâng tỷ lệ sống thêm của trẻ mắc ung thư lên 60% vào năm 2030 tại Việt Nam.</p>',
+  },
+  {
+    match: 'REI-Inc',
+    html:
+      '<p>Sáng 29/4/2026, Bệnh viện Nhi Trung ương tiếp đón đoàn chuyên gia Tổ chức Trao đổi nguồn lực quốc tế (REI-Inc.), gồm ThS.BS. Mervin Loi V-Ter (Trường Y khoa Duke-NUS), BS. Kok Jun Yi (chuyên gia chăm sóc giảm nhẹ) cùng đại diện REI-Inc. tại Việt Nam.</p>' +
+      '<p>Hai bên xác định hồi sức tích cực và chăm sóc giảm nhẹ là trọng tâm hợp tác. TS.BS. Phan Hữu Phúc – Phó Giám đốc nhấn mạnh đây là hai nội dung ưu tiên đẩy mạnh thời gian tới.</p>' +
+      '<p>Hai bên thống nhất thúc đẩy hợp tác qua đào tạo chuyên sâu, hội thảo chuyên đề, dự án nghiên cứu chung và ký kết MOU với các bệnh viện liên quan ở Singapore.</p>',
+  },
+  {
+    match: 'khóa 23',
+    html:
+      '<p>Bệnh viện Nhi Trung ương thông báo tuyển sinh lớp “Điều dưỡng Nhi đa khoa” khóa 23, năm học 2026.</p>' +
+      '<ul><li><strong>Thời gian học:</strong> tập trung 06 tháng liên tục.</li>' +
+      '<li><strong>Đối tượng:</strong> điều dưỡng đa khoa trình độ từ Cao đẳng trở lên.</li>' +
+      '<li><strong>Hình thức:</strong> xét hồ sơ và phỏng vấn.</li>' +
+      '<li><strong>Nhận hồ sơ:</strong> đến khi đủ hồ sơ mở lớp.</li></ul>' +
+      '<p>Nơi nhận hồ sơ: Phòng Quản lý đào tạo – Viện Đào tạo và Nghiên cứu Sức khỏe Trẻ em – Bệnh viện Nhi Trung ương (số 18 ngõ 879 đường La Thành, phường Láng, TP. Hà Nội). Email: quanlydaotao@nch.gov.vn · ĐT: 024 6273 8883.</p>',
+  },
+  {
+    match: 'Nhi Hải Dương',
+    html:
+      '<p>Ngày 18/7/2026, Bệnh viện Nhi Trung ương khảo sát và hỗ trợ chuyên môn tại Bệnh viện Nhi Hải Dương, do TTND.GS.TS. Trần Minh Điển dẫn đầu, nhằm nâng cao năng lực điều trị tuyến tỉnh và xây dựng mạng lưới Nhi khoa chất lượng cao.</p>' +
+      '<p>Đoàn chuyên gia khảo sát các khoa lâm sàng (sơ sinh, hồi sức cấp cứu, gây mê, ngoại khoa, tai mũi họng, tiêu hóa) và cận lâm sàng (chẩn đoán hình ảnh, xét nghiệm, vi sinh). Hai bên ưu tiên hợp tác chuyển giao kỹ thuật ngoại khoa, gồm phẫu thuật nội soi điều trị tồn tại ống phúc tinh mạc.</p>' +
+      '<p>Đoàn cũng khám sức khỏe tình nguyện cho 50 trẻ có hoàn cảnh khó khăn, ghi nhận nhiều ca suy dinh dưỡng, chậm phát triển và bệnh lý bẩm sinh cần theo dõi.</p>',
+  },
+  {
+    match: 'Báo Đội',
+    html:
+      '<p>Chiều 8/7/2026, Bệnh viện Nhi Trung ương đón đoàn công tác Báo Thiếu niên Tiền phong và Nhi đồng trong chương trình “Báo Đội cùng tuổi thơ vượt khó khăn thử thách”.</p>' +
+      '<p>Nhà báo Nguyễn Phan Khuê – Tổng Biên tập chia sẻ các hoạt động thiện nguyện nhằm lan tỏa tinh thần nhân ái và tiếp thêm động lực cho trẻ em khó khăn. Đại diện bệnh viện cảm ơn sự quan tâm, cho biết tiếp nhận nhiều ca nặng từ khắp cả nước.</p>' +
+      '<p>Đoàn trao tặng sữa, ấn phẩm báo chí và hỗ trợ 5 triệu đồng cho một bệnh nhi có hoàn cảnh đặc biệt khó khăn.</p>',
+  },
+  {
+    match: 'Khánh thành sân chơi',
+    html:
+      '<p>Sáng 21/5/2026, trước thềm Ngày Quốc tế Thiếu nhi 1/6, Bệnh viện Nhi Trung ương phối hợp Công ty TNHH Đại Bắc khánh thành sân chơi “Mát lành tuổi thơ” và trao tặng 30 ghế đá cho cơ sở 2.</p>' +
+      '<p>Sân chơi được bố trí tại khu khám bệnh của Trung tâm Quốc tế, mang đến không gian vận động an toàn cho trẻ trong thời gian chờ khám, giúp phụ huynh theo dõi con dễ dàng hơn.</p>' +
+      '<p>TS. Hoàng Minh Phương – Phó Giám đốc nhấn mạnh các không gian thư giãn có ý nghĩa thiết thực trong hỗ trợ tâm lý, nâng cao chất lượng chăm sóc toàn diện. Đến nay bệnh viện đã xây dựng 16 sân chơi và 1 “Lớp học Hy vọng” cho bệnh nhi.</p>',
+  },
+  {
+    match: 'Ngày hội của bé 2026',
+    html:
+      '<p>Bệnh viện Nhi Trung ương tổ chức chương trình đặc biệt cho bệnh nhi đang điều trị nhân dịp Tết Thiếu nhi 1/6.</p>' +
+      '<h3>Chương trình nghệ thuật</h3><p>14:30–16:30, thứ Năm 28/5/2026, tại Hội trường J.</p>' +
+      '<h3>Chương trình hội chợ</h3><p>07:30–10:00, thứ Bảy 30/5/2026, tại khuôn viên căng tin.</p>' +
+      '<p>Chương trình mang đến “một không gian ngập tràn tiếng cười” nhằm xoa dịu khó khăn và tạo khoảnh khắc ấm áp cho các em nhỏ. Bệnh viện kính mời phụ huynh và trẻ em tham dự.</p>',
+  },
 ]
 function bodyFor(title: string): string | null {
   return FULL_BODIES.find((b) => title.includes(b.match))?.html ?? null
