@@ -5,6 +5,7 @@ import { SessionProvider } from 'next-auth/react'
 import { Toaster } from 'sonner'
 import { getSettings } from '@/actions/setting.actions'
 import { ThemeStyle } from '@/components/theme-style'
+import { GoogleAnalytics } from '@/components/google-analytics'
 import './globals.css'
 
 const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] })
@@ -25,9 +26,10 @@ const fontVars = [roboto.variable, openSans.variable, beVietnam.variable, montse
 // Đọc favicon/tên/mô tả từ Cài đặt (admin upload favicon tại Cài đặt → Thông tin chung).
 // Nếu chưa đặt favicon thì dùng /icon.svg mặc định trong public/.
 export async function generateMetadata(): Promise<Metadata> {
-  const s = await getSettings(['site_name', 'site_description', 'site_favicon'])
+  const s = await getSettings(['site_name', 'site_description', 'site_favicon', 'seo_gsc_token'])
   const name = s.site_name || 'Bệnh viện Nhi Trung ương'
   const favicon = s.site_favicon?.trim()
+  const gsc = s.seo_gsc_token?.trim()
   return {
     title: name,
     description: s.site_description || undefined,
@@ -35,6 +37,7 @@ export async function generateMetadata(): Promise<Metadata> {
     icons: favicon
       ? { icon: favicon, shortcut: favicon, apple: favicon }
       : { icon: [{ url: '/icon.svg', type: 'image/svg+xml' }] },
+    ...(gsc ? { verification: { google: gsc } } : {}),
   }
 }
 
@@ -55,6 +58,7 @@ export default function RootLayout({
     <html lang="vi" className={`${geistSans.variable} ${geistMono.variable} ${fontVars} bg-background`}>
       <body className="font-sans antialiased">
         <ThemeStyle />
+        <GoogleAnalytics />
         <SessionProvider>{children}</SessionProvider>
         <Toaster position="top-right" richColors closeButton />
         {process.env.NODE_ENV === 'production' && <Analytics />}

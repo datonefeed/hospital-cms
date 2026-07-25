@@ -2,11 +2,12 @@
 
 Áp dụng cho máy chủ khách cung cấp: **http://192.168.1.100:8888**
 
-App này gồm: Next.js 16 + PostgreSQL (Prisma) + đăng nhập (NextAuth) + upload ảnh (Uploadthing).
+App này gồm: Next.js 16 + PostgreSQL (Prisma) + đăng nhập (NextAuth) + upload ảnh (lưu cục bộ trong `public/uploads`).
 
-> ⚠️ **Đọc trước — 2 điều kiện quan trọng:**
-> 1. Máy chủ **phải có Internet ra ngoài** thì chức năng **upload ảnh/media (Uploadthing)** mới chạy được. Nếu là mạng nội bộ kín hoàn toàn, phần upload ảnh sẽ không hoạt động (cần đổi sang lưu file cục bộ — phải code thêm, báo lại nếu cần).
-> 2. Toàn bộ mật khẩu/secret nằm trong file `.env` — **không chia sẻ, không đưa lên mạng**.
+> ⚠️ **Đọc trước — lưu ý quan trọng:**
+> 1. **Upload ảnh lưu cục bộ** vào `public/uploads` — chạy được cả khi mạng nội bộ kín, **không cần Internet**. Khi cập nhật code về sau, **giữ lại thư mục `public/uploads`** để không mất ảnh đã tải lên.
+> 2. Máy dùng để **build** (`npm run build`) cần Internet 1 lần để tải font chữ (next/font tự host) — sau đó người dùng cuối không cần Internet.
+> 3. Toàn bộ mật khẩu/secret nằm trong file `.env` — **không chia sẻ, không đưa lên mạng**.
 
 ---
 
@@ -57,7 +58,6 @@ Trong `.env` cần sửa:
   ```powershell
   [Convert]::ToBase64String((1..32 | % { Get-Random -Maximum 256 }))
   ```
-- `UPLOADTHING_TOKEN` → token thật lấy ở https://dashboard.uploadthing.com
 - `AUTH_URL` và `NEXT_PUBLIC_APP_URL` → giữ nguyên `http://192.168.1.100:8888` (đổi nếu IP/cổng khác).
 - Giữ nguyên dòng `AUTH_TRUST_HOST=true` (bắt buộc, nếu thiếu sẽ **lỗi đăng nhập**).
 
@@ -124,7 +124,7 @@ Sau đó mở trình duyệt (máy khác trong mạng): **http://192.168.1.100:8
 
 ## 8. Cập nhật code về sau mà KHÔNG mất dữ liệu khách đã nhập
 
-> Dữ liệu (trang, bài viết, bác sĩ, cài đặt) nằm trong **PostgreSQL**, ảnh nằm trên **Uploadthing cloud** — **tách rời code**. Sửa code + build lại KHÔNG đụng dữ liệu. Cứ yên tâm cập nhật theo quy trình dưới.
+> Dữ liệu (trang, bài viết, bác sĩ, cài đặt) nằm trong **PostgreSQL**, ảnh nằm trong thư mục **public/uploads** — **tách rời code**. Sửa code + build lại KHÔNG đụng dữ liệu (giữ nguyên DB và `public/uploads`). Nếu bản cập nhật có đổi cấu trúc DB (ví dụ thêm bảng mới), chạy thêm `npx prisma db push`. Cứ yên tâm cập nhật theo quy trình dưới.
 
 **Bước 1 — Sao lưu DB trước (phòng hờ):**
 ```powershell
@@ -164,8 +164,8 @@ Nên đặt lịch (Task Scheduler) sao lưu hằng ngày và copy file backup s
 | Đăng nhập báo lỗi / văng ra ngay | Thiếu `AUTH_TRUST_HOST=true` hoặc `AUTH_URL` sai. Sửa `.env` rồi `pm2 restart benhvien`. |
 | Trang trắng / lỗi 500 | Xem `pm2 logs benhvien`. Thường do `DATABASE_URL` sai hoặc PostgreSQL chưa chạy. |
 | Không kết nối được DB | Kiểm tra service **postgresql** đang chạy (Services.msc), đúng mật khẩu/tên DB trong `DATABASE_URL`. |
-| Upload ảnh treo mãi ở "pending" | Server nội bộ (LAN, không có IP công khai) → Uploadthing không callback về được. Thêm `UPLOADTHING_IS_DEV=true` vào `.env` rồi `pm2 restart benhvien`. |
-| Upload ảnh báo lỗi ngay | Máy chủ không có Internet, hoặc `UPLOADTHING_TOKEN` sai/thiếu. |
+| Upload ảnh báo lỗi / không lưu | Kiểm tra app có quyền ghi vào thư mục `public/uploads` (app tự tạo nếu chưa có). Xem `pm2 logs benhvien`. |
+| Ảnh đã upload bị mất sau khi cập nhật | Do thư mục `public/uploads` bị xoá/ghi đè khi deploy — nhớ giữ lại thư mục này giữa các lần cập nhật. |
 | Máy khác trong mạng không vào được | Chưa mở cổng 8888 (bước 6), hoặc app chưa chạy (`pm2 status`). |
 | App tắt sau khi restart máy | Chưa chạy `pm2 save` + `pm2-startup install` (bước 5). |
 
