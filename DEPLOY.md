@@ -197,4 +197,50 @@ Nên đặt lịch (Task Scheduler) sao lưu hằng ngày và copy file backup s
 - [ ] Chỉ mở cổng 8888 trong mạng nội bộ (không NAT ra Internet trừ khi cần).
 - [ ] Đã đổi **mật khẩu phần mềm remote** (UltraViewer/AnyDesk) sau khi cài xong.
 - [ ] Đã thiết lập sao lưu DB định kỳ.
-- [ ] (Nâng cao, tùy chọn) Nếu cần bảo mật cao hơn: đặt reverse proxy (IIS/Nginx) + HTTPS chứng chỉ nội bộ để mật khẩu không đi dạng thô trong mạng LAN.
+- [ ] (Nếu chạy tên miền) Đã đặt reverse proxy + HTTPS bằng Caddy — xem mục 12.
+
+---
+
+## 12. Gắn tên miền + HTTPS bằng Caddy (khuyến nghị)
+
+App chạy ở cổng 8888. Để truy cập bằng tên miền (vd `https://benhviennhi.vn`) thay cho `IP:8888`, dùng **Caddy** làm reverse proxy — nhẹ, cấu hình ngắn, **TỰ ĐỘNG** xin & gia hạn chứng chỉ HTTPS nếu server công khai.
+
+> **Điều kiện (server công khai):** tên miền đã trỏ bản ghi **A** về **IP tĩnh** của server, và cổng **80 + 443** đã được mở/forward ra Internet. Nếu chỉ chạy LAN nội bộ, xem TRƯỜNG HỢP 2 trong `Caddyfile.example`.
+
+**12.1 — Cài Caddy:** tải `caddy.exe` tại https://caddyserver.com/download (Windows amd64), lưu vào `C:\caddy\`.
+
+**12.2 — Tạo Caddyfile:**
+```powershell
+cd C:\caddy
+Copy-Item C:\apps\benhvien\Caddyfile.example Caddyfile
+notepad Caddyfile        # thay ten-mien-cua-ban.vn bằng tên miền thật; xóa phần không dùng
+```
+
+**12.3 — Mở cổng 80 & 443 (PowerShell Administrator):**
+```powershell
+New-NetFirewallRule -DisplayName "HTTP 80"  -Direction Inbound -LocalPort 80  -Protocol TCP -Action Allow
+New-NetFirewallRule -DisplayName "HTTPS 443" -Direction Inbound -LocalPort 443 -Protocol TCP -Action Allow
+```
+
+**12.4 — Chạy Caddy:**
+```powershell
+cd C:\caddy
+.\caddy.exe run          # chạy thử (Ctrl+C để dừng); xem có báo lấy chứng chỉ thành công không
+```
+Chạy nền + tự bật khi mở máy (cài dịch vụ bằng nssm):
+```powershell
+nssm install caddy C:\caddy\caddy.exe run
+nssm set caddy AppDirectory C:\caddy
+nssm start caddy
+```
+
+**12.5 — Đổi `.env` sang tên miền rồi restart app:**
+```powershell
+cd C:\apps\benhvien
+notepad .env
+#   AUTH_URL=https://ten-mien-cua-ban.vn
+#   NEXT_PUBLIC_APP_URL=https://ten-mien-cua-ban.vn
+#   (giữ AUTH_TRUST_HOST=true)
+pm2 restart benhvien
+```
+Xong: truy cập **https://ten-mien-cua-ban.vn**. App vẫn nghe cổng 8888 nội bộ, Caddy đứng trước ở 80/443.

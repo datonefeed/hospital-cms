@@ -1,0 +1,24 @@
+# ============================================================
+#  Caddyfile mẫu — gắn tên miền + HTTPS cho website (app chạy cổng 8888)
+#  Copy file này thành "Caddyfile" (không đuôi) rồi thay ten-mien-cua-ban.vn.
+#  Đặt cạnh caddy.exe. Chạy:  caddy run   (hoặc cài dịch vụ, xem DEPLOY.md mục 12)
+# ============================================================
+
+# --- TRƯỜNG HỢP 1: Server CÔNG KHAI Internet (có IP tĩnh + mở cổng 80,443) ---
+# Caddy TỰ ĐỘNG xin & gia hạn chứng chỉ HTTPS (Let's Encrypt). Chỉ cần:
+ten-mien-cua-ban.vn, www.ten-mien-cua-ban.vn {
+    encode gzip
+    reverse_proxy 127.0.0.1:8888
+}
+
+# --- TRƯỜNG HỢP 2: Chỉ mạng NỘI BỘ (LAN), không ra Internet ---
+# Let's Encrypt KHÔNG dùng được. Chọn 1 trong 2:
+#   (a) Chạy HTTP thường (đơn giản, không khóa xanh):
+# http://ten-mien-noi-bo.local {
+#     reverse_proxy 127.0.0.1:8888
+# }
+#   (b) HTTPS tự ký nội bộ (trình duyệt sẽ cảnh báo trừ khi cài CA của Caddy):
+# ten-mien-noi-bo.local {
+#     tls internal
+#     reverse_proxy 127.0.0.1:8888
+# }
