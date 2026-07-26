@@ -1,4 +1,3 @@
-import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono, Roboto, Open_Sans, Be_Vietnam_Pro, Montserrat } from 'next/font/google'
 import { SessionProvider } from 'next-auth/react'
@@ -61,7 +60,6 @@ export default function RootLayout({
         <GoogleAnalytics />
         <SessionProvider>{children}</SessionProvider>
         <Toaster position="top-right" richColors closeButton />
-        {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
   )
