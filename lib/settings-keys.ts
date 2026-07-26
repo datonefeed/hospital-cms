@@ -1,12 +1,12 @@
 export const DEFAULT_SETTINGS: Record<string, string> = {
-  site_name: 'Bệnh viện Nhi Trung ương',
-  site_slogan: 'Tận tâm - Chất lượng vì sức khỏe trẻ em Việt Nam',
+  site_name: 'Bệnh viện Nhi Hải Dương',
+  site_slogan: 'Tận tâm chăm sóc - Vì sức khỏe trẻ thơ',
   site_description: '',
   site_logo: '',
   site_favicon: '',
   contact_address: '',
-  contact_phone: '1900 866 615',
-  contact_email: 'bvnhitrunguong@nch.gov.vn',
+  contact_phone: '1900 1234',
+  contact_email: 'lienhe@benhviennhihaiduong.vn',
   google_maps_embed: '',
 
   primary_color: '#0066cc',
@@ -14,7 +14,7 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   font_family: 'Be Vietnam Pro',
   border_radius: 'light',
 
-  footer_text: '© 2026 Bệnh viện Nhi Trung ương. Tất cả quyền được bảo lưu.',
+  footer_text: '© 2026 Bệnh viện Nhi Hải Dương. Tất cả quyền được bảo lưu.',
   footer_show_social: 'true',
   footer_show_quicklinks: 'true',
   footer_show_contact: 'true',

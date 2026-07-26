@@ -26,7 +26,7 @@ const fontVars = [roboto.variable, openSans.variable, beVietnam.variable, montse
 // Nếu chưa đặt favicon thì dùng /icon.svg mặc định trong public/.
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSettings(['site_name', 'site_description', 'site_favicon', 'seo_gsc_token'])
-  const name = s.site_name || 'Bệnh viện Nhi Trung ương'
+  const name = s.site_name || 'Bệnh viện Nhi Hải Dương'
   const favicon = s.site_favicon?.trim()
   const gsc = s.seo_gsc_token?.trim()
   return {

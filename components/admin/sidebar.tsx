@@ -64,7 +64,7 @@ export function AdminSidebar({ mobileOpen = false, onMobileClose }: AdminSidebar
             </div>
             <div>
               <h1 className="text-sm font-bold leading-tight">Bệnh viện Nhi</h1>
-              <p className="text-xs text-gray-300">Trung ương</p>
+              <p className="text-xs text-gray-300">Hải Dương</p>
             </div>
           </div>
         </div>

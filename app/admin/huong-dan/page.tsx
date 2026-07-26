@@ -140,7 +140,7 @@ export default function AdminGuidePage() {
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-gray-900">Hướng dẫn sử dụng</h1>
         <p className="text-sm text-gray-500 mt-1">
-          Hướng dẫn nhanh cách quản lý nội dung website Bệnh viện Nhi Trung ương.
+          Hướng dẫn nhanh cách quản lý nội dung website Bệnh viện Nhi Hải Dương.
         </p>
       </div>
 
