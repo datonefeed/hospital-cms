@@ -17,18 +17,35 @@ App này gồm: Next.js 16 + PostgreSQL (Prisma) + đăng nhập (NextAuth) + up
 |---|---|
 | **Node.js 20 LTS trở lên** | Tải tại https://nodejs.org (bản LTS). Cài xong mở PowerShell gõ `node -v` để kiểm tra. |
 | **PostgreSQL 15/16** | Tải tại https://www.postgresql.org/download/windows/. Nhớ **mật khẩu** đặt cho user `postgres` khi cài. |
-| **Git** (tùy chọn) | Để lấy mã nguồn. Không có cũng được — copy thủ công thư mục dự án. |
+| **Git** | Để kéo mã nguồn từ GitHub (khuyến nghị — xem mục 1). Tải tại https://git-scm.com/download/win. Có sẵn cả `ssh-keygen`. |
 
 ---
 
-## 1. Chuẩn bị mã nguồn
+## 1. Lấy mã nguồn bằng Git qua SSH key (làm 1 lần — sau này chỉ cần `git pull`)
 
-Copy toàn bộ thư mục dự án lên máy chủ, ví dụ vào `C:\apps\benhvien`.
-**Không cần** copy 2 thư mục nặng `node_modules` và `.next` (sẽ tạo lại ở bước sau).
+Cách này tránh phải nén zip gửi qua remote mỗi lần cập nhật.
 
+**Bước 1.1 — Tạo SSH key trên máy chủ** (bỏ qua nếu đã có sẵn `id_ed25519`):
 ```powershell
+ssh-keygen -t ed25519 -C "server-benhvien" -f "$env:USERPROFILE\.ssh\id_ed25519" -N '""'
+Get-Content "$env:USERPROFILE\.ssh\id_ed25519.pub"   # copy toàn bộ dòng này
+```
+
+**Bước 1.2 — Thêm khóa vào GitHub (chỉ quyền đọc):**
+- Mở repo trên GitHub → **Settings** → **Deploy keys** → **Add deploy key**.
+- Title: `may-chu-benhvien` · Key: dán nội dung `.pub` vừa copy · **KHÔNG** tích "Allow write access".
+- (Deploy key an toàn hơn tài khoản cá nhân: chỉ đọc đúng repo này, không đụng repo khác.)
+
+**Bước 1.3 — Tải code về `C:\apps\benhvien`:**
+```powershell
+ssh -T git@github.com     # lần đầu gõ 'yes'; báo "successfully authenticated" là ok
+New-Item -ItemType Directory -Force C:\apps | Out-Null
+cd C:\apps
+git clone git@github.com:datonefeed/hospital-cms.git benhvien
 cd C:\apps\benhvien
 ```
+
+> Không dùng Git thì vẫn có thể copy tay thư mục dự án lên `C:\apps\benhvien` (bỏ `node_modules`, `.next`) — nhưng lần sau phải copy lại mỗi lần cập nhật.
 
 ---
 
@@ -131,14 +148,15 @@ Sau đó mở trình duyệt (máy khác trong mạng): **http://192.168.1.100:8
 & "C:\Program Files\PostgreSQL\16\bin\pg_dump.exe" -U postgres benhvien > C:\backup\benhvien_truoc_update.sql
 ```
 
-**Bước 2 — Cập nhật code (giữ nguyên file `.env` và database):**
+**Bước 2 — Cập nhật code (giữ nguyên `.env`, database và `public/uploads`):**
 ```powershell
-cd (Split-Path (Get-ChildItem C:\apps\benhvien -Recurse -Filter package.json | Where-Object { $_.FullName -notlike '*node_modules*' } | Select-Object -First 1).FullName)
-# (copy đè MÃ NGUỒN mới vào đây — TUYỆT ĐỐI không đụng file .env)
-npm install
-npm run deploy:update        # = prisma generate + prisma db push (chỉ thêm bảng/cột, KHÔNG seed, KHÔNG xóa data) + build
-pm2 restart benhvien
+cd C:\apps\benhvien
+.\update.ps1
 ```
+Script `update.ps1` tự làm: `git pull` → `npm install` → `npm run deploy:update` (prisma db push + build, **KHÔNG** seed) → `pm2 restart benhvien`.
+
+> - Lần đầu chạy `.ps1` nếu báo chặn, mở PowerShell (Administrator) chạy 1 lần: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` rồi thử lại.
+> - `git pull` **không đụng** `.env` và `public/uploads` vì đã được `.gitignore` (dữ liệu ảnh + cấu hình an toàn).
 
 ### ⛔ KHI CẬP NHẬT, TUYỆT ĐỐI KHÔNG:
 - Chạy `dropdb` / `createdb` / xóa database → **mất sạch dữ liệu**.
