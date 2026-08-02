@@ -29,7 +29,9 @@ export function Reveal({ children, className }: { children: React.ReactNode; cla
           }
         }
       },
-      { threshold: 0.12, rootMargin: '0px 0px -8% 0px' },
+      // threshold 0: hiện ngay khi section CHẠM viewport. KHÔNG dùng threshold theo % vì
+      // section cao hơn ~8× màn hình sẽ không bao giờ phủ đủ % → mãi ẩn (trang trắng).
+      { threshold: 0, rootMargin: '0px 0px -8% 0px' },
     )
     observer.observe(el)
     return () => observer.disconnect()
