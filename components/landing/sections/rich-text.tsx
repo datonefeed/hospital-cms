@@ -21,7 +21,7 @@ export function RichText({ config }: { config: RichTextConfig }) {
             '[&_h1]:text-2xl [&_h1]:font-bold [&_h1]:text-primary [&_h1]:mt-8 [&_h1]:mb-4 [&_h1]:text-center ' +
             '[&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-primary [&_h2]:mt-8 [&_h2]:mb-3 ' +
             '[&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-foreground [&_h3]:mt-6 [&_h3]:mb-2 ' +
-            '[&_p]:mb-4 [&_p:first-child]:text-center [&_p:first-child]:text-xl [&_p:first-child]:font-bold [&_p:first-child]:text-primary ' +
+            '[&_p]:mb-4 [&>p:first-child]:text-center [&>p:first-child]:text-xl [&>p:first-child]:font-bold [&>p:first-child]:text-primary ' +
             '[&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mb-4 [&_ul]:space-y-1 ' +
             '[&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mb-4 [&_ol]:space-y-1 ' +
             '[&_a]:text-primary [&_a]:underline ' +
