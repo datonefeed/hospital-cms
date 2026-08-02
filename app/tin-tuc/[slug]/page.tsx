@@ -6,6 +6,7 @@ import { Navigation } from '@/components/navigation'
 import { Footer } from '@/components/footer'
 import { QuickActions } from '@/components/quick-actions'
 import { getPostBySlug } from '@/actions/post.actions'
+import { shareImage } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
 
@@ -23,6 +24,7 @@ export async function generateMetadata({ params }: PostPageProps): Promise<Metad
 
   const title = post.seoTitle || post.title
   const description = post.seoDesc || post.excerpt || undefined
+  const image = post.thumbnail || (await shareImage())
 
   return {
     title,
@@ -30,7 +32,7 @@ export async function generateMetadata({ params }: PostPageProps): Promise<Metad
     openGraph: {
       title,
       description,
-      images: post.thumbnail ? [{ url: post.thumbnail }] : undefined,
+      images: image ? [{ url: image }] : undefined,
       type: 'article',
     },
   }

@@ -8,6 +8,7 @@ import { QuickActions } from '@/components/quick-actions'
 import SectionRenderer from '@/components/landing/section-renderer'
 import { Reveal } from '@/components/landing/reveal'
 import { getPageBySlug } from '@/actions/page.actions'
+import { shareImage } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
 
@@ -22,11 +23,12 @@ export async function generateMetadata({ params }: LandingPageProps): Promise<Me
 
   const title = page.seoTitle || page.name
   const description = page.seoDesc || page.description || undefined
+  const share = await shareImage()
 
   return {
     title,
     description,
-    openGraph: { title, description },
+    openGraph: { title, description, ...(share ? { images: [{ url: share }] } : {}) },
   }
 }
 

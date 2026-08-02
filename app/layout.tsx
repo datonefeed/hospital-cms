@@ -5,6 +5,7 @@ import { Toaster } from 'sonner'
 import { getSettings } from '@/actions/setting.actions'
 import { ThemeStyle } from '@/components/theme-style'
 import { GoogleAnalytics } from '@/components/google-analytics'
+import { siteMetadataBase } from '@/lib/seo'
 import './globals.css'
 
 const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] })
@@ -25,18 +26,35 @@ const fontVars = [roboto.variable, openSans.variable, beVietnam.variable, montse
 // Đọc favicon/tên/mô tả từ Cài đặt (admin upload favicon tại Cài đặt → Thông tin chung).
 // Nếu chưa đặt favicon thì dùng /icon.svg mặc định trong public/.
 export async function generateMetadata(): Promise<Metadata> {
-  const s = await getSettings(['site_name', 'site_description', 'site_favicon', 'seo_gsc_token'])
+  const s = await getSettings(['site_name', 'site_description', 'site_favicon', 'site_logo', 'seo_gsc_token'])
   const name = s.site_name || 'Bệnh viện Nhi Hải Dương'
+  const description = s.site_description || undefined
   const favicon = s.site_favicon?.trim()
   const gsc = s.seo_gsc_token?.trim()
+  const base = await siteMetadataBase()
+  const share = s.site_logo?.trim()
   return {
+    ...(base ? { metadataBase: base } : {}),
     title: name,
-    description: s.site_description || undefined,
+    description,
     generator: 'v0.app',
     icons: favicon
       ? { icon: favicon, shortcut: favicon, apple: favicon }
       : { icon: [{ url: '/icon.svg', type: 'image/svg+xml' }] },
     ...(gsc ? { verification: { google: gsc } } : {}),
+    openGraph: {
+      title: name,
+      description,
+      siteName: name,
+      type: 'website',
+      ...(share ? { images: [{ url: share }] } : {}),
+    },
+    twitter: {
+      card: 'summary',
+      title: name,
+      description,
+      ...(share ? { images: [share] } : {}),
+    },
   }
 }
 
