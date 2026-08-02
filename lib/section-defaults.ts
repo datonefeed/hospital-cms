@@ -101,6 +101,7 @@ export function getDefaultSectionConfig(type: SectionType): Record<string, any> 
           },
         ],
         height: 'full',
+        fit: 'cover',
         overlayColor: '#003366',
         overlayOpacity: 45,
         autoplay: true,

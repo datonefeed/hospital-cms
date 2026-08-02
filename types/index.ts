@@ -125,6 +125,8 @@ export type HeroSliderConfig = {
     ctaLink: string
   }[]
   height: 'sm' | 'md' | 'lg' | 'full'
+  // cover: cắt lấp đầy khung (mặc định). contain: hiện ĐỦ ảnh, không cắt (hợp cho banner có sẵn chữ/logo).
+  fit?: 'cover' | 'contain'
   overlayColor: string
   overlayOpacity: number
   autoplay: boolean

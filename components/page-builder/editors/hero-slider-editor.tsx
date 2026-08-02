@@ -50,6 +50,20 @@ export function HeroSliderEditor({ data, onChange }: { data: HeroSliderConfig; o
       </div>
 
       <div>
+        <Label className="text-xs font-medium text-gray-700 mb-1 block">Kiểu hiển thị ảnh</Label>
+        <Select value={data.fit ?? 'cover'} onValueChange={(v) => set('fit', v as HeroSliderConfig['fit'])}>
+          <SelectTrigger className="text-sm w-full">
+            <SelectValue>{() => (data.fit === 'contain' ? 'Hiện đủ ảnh (banner)' : 'Cắt lấp đầy khung')}</SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="cover">Cắt lấp đầy khung</SelectItem>
+            <SelectItem value="contain">Hiện đủ ảnh (banner)</SelectItem>
+          </SelectContent>
+        </Select>
+        <p className="text-xs text-gray-500 mt-1">Chọn &quot;Hiện đủ ảnh&quot; cho banner có sẵn logo/chữ (không bị cắt, không phủ tối).</p>
+      </div>
+
+      <div>
         <Label className="text-xs font-medium text-gray-700 mb-1 block">Màu phủ (overlay)</Label>
         <div className="flex gap-2">
           <input

@@ -45,6 +45,8 @@ export function HeroSlider({ config }: { config: HeroSliderConfig }) {
   if (count === 0) return null
 
   const heightClass = HEIGHT_CLASSES[config.height] ?? HEIGHT_CLASSES.full
+  // contain = hiện ĐỦ ảnh (không cắt, không phủ tối, không chữ đè) — dùng cho banner có sẵn nội dung.
+  const contain = config.fit === 'contain'
   const op = Math.min(100, Math.max(0, config.overlayOpacity))
   const gradientOverlay = `linear-gradient(135deg, ${hexToRgba(config.overlayColor, op)} 0%, ${hexToRgba(
     '#001a33',
@@ -52,7 +54,7 @@ export function HeroSlider({ config }: { config: HeroSliderConfig }) {
   )} 100%)`
 
   return (
-    <div className={`relative ${heightClass} bg-gray-200 overflow-hidden`}>
+    <div className={`relative ${heightClass} ${contain ? 'bg-white' : 'bg-gray-200'} overflow-hidden`}>
       {slides.map((slide, i) => (
         <div
           key={slide.id}
@@ -62,14 +64,18 @@ export function HeroSlider({ config }: { config: HeroSliderConfig }) {
           aria-hidden={i !== current}
         >
           {slide.image ? (
-            <Image src={slide.image} alt={slide.title} fill priority={i === 0} className="object-cover" />
+            <Image src={slide.image} alt={slide.title} fill priority={i === 0} className={contain ? 'object-contain' : 'object-cover'} />
           ) : (
             <div className="absolute inset-0 bg-gradient-to-br from-primary to-blue-900" />
           )}
-          <div className="absolute inset-0" style={{ background: gradientOverlay }} />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+          {!contain && <div className="absolute inset-0" style={{ background: gradientOverlay }} />}
+          {!contain && <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />}
 
-          <div className="absolute inset-0 flex flex-col items-center justify-center text-white text-center px-4">
+          <div
+            className={`absolute inset-0 flex flex-col items-center justify-center text-white text-center px-4 ${
+              contain ? 'hidden' : ''
+            }`}
+          >
             {slide.title && (
               <h2 className="text-4xl md:text-5xl font-bold mb-3 max-w-4xl leading-tight drop-shadow-lg">
                 {slide.title}
