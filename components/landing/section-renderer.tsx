@@ -119,12 +119,21 @@ export default async function SectionRenderer({ section }: { section: Section })
     case 'team': {
       const cfg = normalizeConfig<TeamConfig>(section.type, section.config)
       const doctorIds = Array.isArray(cfg.doctorIds) ? cfg.doctorIds : []
-      const doctors = doctorIds.length
+      let doctors = doctorIds.length
         ? await prisma.doctor.findMany({
             where: { id: { in: doctorIds }, active: true },
             include: { specialty: true },
           })
         : []
+      // Dự phòng: chưa chọn bác sĩ (hoặc bác sĩ đã chọn không còn tồn tại) → lấy bác sĩ nổi bật.
+      if (doctors.length === 0) {
+        doctors = await prisma.doctor.findMany({
+          where: { featured: true, active: true },
+          include: { specialty: true },
+          orderBy: { priority: 'desc' },
+          take: 8,
+        })
+      }
       return <DoctorTeam title={cfg.title} columns={cfg.columns} doctors={doctors} />
     }
 
