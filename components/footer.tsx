@@ -28,7 +28,7 @@ export async function Footer() {
   const showContact = settings.footer_show_contact !== 'false'
 
   return (
-    <footer className="bg-[#003366] text-white">
+    <footer className="bg-[color-mix(in_srgb,var(--primary)_78%,black)] text-white">
       {/* Main content */}
       <div className="max-w-7xl mx-auto px-4 py-12">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">

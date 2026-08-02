@@ -9,7 +9,7 @@ export async function TopBar() {
   const socials = parseSocialLinks(settings.social_links ?? '[]').filter((s) => s.visible && s.url)
 
   return (
-    <div className="hidden md:block bg-[#003366] text-white">
+    <div className="hidden md:block bg-[color-mix(in_srgb,var(--primary)_78%,black)] text-white">
       <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between text-sm">
         {/* Left side - Contact info */}
         <div className="flex items-center gap-6">
