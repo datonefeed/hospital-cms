@@ -19,6 +19,7 @@ import {
   Link2,
   Bell,
   Quote,
+  AlignLeft,
 } from 'lucide-react'
 
 interface SectionTemplate {
@@ -134,6 +135,13 @@ const SECTION_TEMPLATES: SectionTemplate[] = [
     icon: <Quote size={20} />,
     description: 'Trích dẫn / thư tri ân',
     color: 'bg-rose-50 hover:bg-rose-100',
+  },
+  {
+    id: 'rich_text',
+    label: 'Bài viết (Rich text)',
+    icon: <AlignLeft size={20} />,
+    description: 'Bài dài HTML full-width',
+    color: 'bg-gray-50 hover:bg-gray-100',
   },
 ]
 

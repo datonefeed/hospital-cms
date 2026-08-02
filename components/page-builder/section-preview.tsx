@@ -15,6 +15,7 @@ import { Stats } from '@/components/landing/sections/stats'
 import { Partners } from '@/components/landing/sections/partners'
 import { AnnouncementBanner } from '@/components/landing/sections/announcement-banner'
 import { Testimonials } from '@/components/landing/sections/testimonials'
+import { RichText } from '@/components/landing/sections/rich-text'
 
 /**
  * Preview thật của section ngay trong Page Builder (thay vì ô trống "Chỉnh sửa bên phải").
@@ -67,6 +68,8 @@ function renderSection(section: Section) {
       return <AnnouncementBanner config={cfg} />
     case 'testimonials':
       return <Testimonials config={cfg} />
+    case 'rich_text':
+      return <RichText config={cfg} />
     case 'news_tabs': {
       const tabCount = Array.isArray(cfg.tabs) ? cfg.tabs.length : 0
       return (

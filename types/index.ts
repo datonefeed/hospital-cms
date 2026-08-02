@@ -145,6 +145,12 @@ export type TestimonialsConfig = {
   items: { id: string; quote: string; author: string; role: string; avatar: string }[]
 }
 
+// Bài viết dài full-width (HTML) — dùng cho trang giới thiệu khoa/phòng
+export type RichTextConfig = {
+  title: string
+  content: string
+}
+
 export type SectionType =
   | 'hero'
   | 'hero_slider'
@@ -161,6 +167,7 @@ export type SectionType =
   | 'partners'
   | 'announcement'
   | 'testimonials'
+  | 'rich_text'
 
 export type SectionConfig =
   | HeroConfig
@@ -178,6 +185,7 @@ export type SectionConfig =
   | PartnersConfig
   | AnnouncementConfig
   | TestimonialsConfig
+  | RichTextConfig
 
 export type Section = {
   id: string

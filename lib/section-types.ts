@@ -19,4 +19,5 @@ export const SECTION_LABELS: Record<SectionType, string> = {
   partners: 'Đối tác',
   announcement: 'Thông báo',
   testimonials: 'Lời cảm ơn',
+  rich_text: 'Bài viết (Rich text)',
 }

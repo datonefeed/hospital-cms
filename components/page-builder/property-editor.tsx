@@ -17,6 +17,7 @@ import { StatsEditor } from './editors/stats-editor'
 import { PartnersEditor } from './editors/partners-editor'
 import { AnnouncementEditor } from './editors/announcement-editor'
 import { TestimonialsEditor } from './editors/testimonials-editor'
+import { RichTextEditor } from './editors/rich-text-editor'
 
 export function PropertyEditor() {
   const { selectedSectionId, sections, updateSection } = usePageBuilder()
@@ -67,6 +68,7 @@ export function PropertyEditor() {
         {section.type === 'partners' && <PartnersEditor data={data as any} onChange={handleChange} />}
         {section.type === 'announcement' && <AnnouncementEditor data={data as any} onChange={handleChange} />}
         {section.type === 'testimonials' && <TestimonialsEditor data={data as any} onChange={handleChange} />}
+        {section.type === 'rich_text' && <RichTextEditor data={data as any} onChange={handleChange} />}
       </div>
 
       {/* Footer - Help */}

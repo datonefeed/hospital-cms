@@ -124,6 +124,8 @@ export function getDefaultSectionConfig(type: SectionType): Record<string, any> 
           avatar: '',
         })),
       }
+    case 'rich_text':
+      return { title: '', content: '<p>Nội dung...</p>' }
     default:
       return {}
   }

@@ -17,6 +17,7 @@ import type {
   TeamConfig,
   TestimonialsConfig,
   TextImageConfig,
+  RichTextConfig,
   VideoConfig,
 } from '@/types'
 import { HeroBanner } from './sections/hero-banner'
@@ -34,6 +35,7 @@ import { Stats } from './sections/stats'
 import { Partners } from './sections/partners'
 import { AnnouncementBanner } from './sections/announcement-banner'
 import { Testimonials } from './sections/testimonials'
+import { RichText } from './sections/rich-text'
 
 /**
  * section.config là Json không có validation ở tầng DB — config cũ/lỗi có thể thiếu field
@@ -140,6 +142,9 @@ export default async function SectionRenderer({ section }: { section: Section })
 
     case 'testimonials':
       return <Testimonials config={normalizeConfig<TestimonialsConfig>(section.type, section.config)} />
+
+    case 'rich_text':
+      return <RichText config={normalizeConfig<RichTextConfig>(section.type, section.config)} />
 
     default:
       return null
