@@ -24,6 +24,7 @@ export function GeneralInfoTab({ settings }: GeneralInfoTabProps) {
   const [email, setEmail] = useState(settings.contact_email)
   const [googleMaps, setGoogleMaps] = useState(settings.google_maps_embed)
   const [logo, setLogo] = useState(settings.site_logo)
+  const [logoSize, setLogoSize] = useState(settings.logo_size || '64')
   const [favicon, setFavicon] = useState(settings.site_favicon)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
@@ -38,6 +39,7 @@ export function GeneralInfoTab({ settings }: GeneralInfoTabProps) {
         site_slogan: slogan,
         site_description: description,
         site_logo: logo,
+        logo_size: logoSize,
         site_favicon: favicon,
         contact_address: address,
         contact_phone: phone,
@@ -116,6 +118,33 @@ export function GeneralInfoTab({ settings }: GeneralInfoTabProps) {
             Đổi Logo
           </button>
           <MediaLibraryModal open={logoPickerOpen} onOpenChange={setLogoPickerOpen} onSelect={setLogo} />
+        </div>
+
+        {/* Cỡ logo */}
+        <div className="mt-4 max-w-md">
+          <Label className="text-sm font-medium">
+            Cỡ logo trên đầu trang: <span className="text-primary font-semibold">{parseInt(logoSize) || 64}px</span>
+          </Label>
+          <div className="flex items-center gap-4 mt-2">
+            <input
+              type="range"
+              min={40}
+              max={200}
+              value={parseInt(logoSize) || 64}
+              onChange={(e) => setLogoSize(e.target.value)}
+              className="flex-1 accent-primary cursor-pointer"
+            />
+            {logo && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={logo}
+                alt="preview"
+                style={{ width: Math.min(96, parseInt(logoSize) || 64), height: Math.min(96, parseInt(logoSize) || 64) }}
+                className="rounded-full object-contain border border-gray-200 shrink-0"
+              />
+            )}
+          </div>
+          <p className="text-xs text-gray-500 mt-1">Kéo để chỉnh (40–200px), rồi bấm &quot;Lưu cài đặt&quot; bên dưới.</p>
         </div>
       </div>
 

@@ -5,7 +5,8 @@ import { Input } from '@/components/ui/input'
 import { getSettings } from '@/actions/setting.actions'
 
 export async function Header() {
-  const settings = await getSettings(['site_name', 'site_slogan', 'site_logo'])
+  const settings = await getSettings(['site_name', 'site_slogan', 'site_logo', 'logo_size'])
+  const logoSize = Math.min(200, Math.max(40, parseInt(settings.logo_size || '64', 10) || 64))
 
   return (
     <header className="bg-white border-b border-border">
@@ -14,9 +15,17 @@ export async function Header() {
         <Link href="/" className="flex items-center gap-4">
           {settings.site_logo ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={settings.site_logo} alt={settings.site_name} className="w-16 h-16 rounded-full object-cover" />
+            <img
+              src={settings.site_logo}
+              alt={settings.site_name}
+              style={{ width: logoSize, height: logoSize }}
+              className="rounded-full object-contain shrink-0"
+            />
           ) : (
-            <div className="w-16 h-16 rounded-full bg-primary flex items-center justify-center text-2xl font-bold text-white shrink-0">
+            <div
+              style={{ width: logoSize, height: logoSize }}
+              className="rounded-full bg-primary flex items-center justify-center text-2xl font-bold text-white shrink-0"
+            >
               🏥
             </div>
           )}

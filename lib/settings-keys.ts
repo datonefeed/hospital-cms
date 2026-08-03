@@ -3,6 +3,7 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   site_slogan: 'Tận tâm chăm sóc - Vì sức khỏe trẻ thơ',
   site_description: '',
   site_logo: '',
+  logo_size: '64', // cỡ logo trên header (px), 40–200
   site_favicon: '',
   contact_address: '',
   contact_phone: '1900 1234',
