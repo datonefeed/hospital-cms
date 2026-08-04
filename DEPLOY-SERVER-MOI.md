@@ -78,7 +78,14 @@ npm install
 npx prisma generate
 npm run build
 ```
-> KHÔNG chạy `seed`/`db push`/`import`/`extract` — vì CSDL đã phục hồi đầy đủ ở B3.
+> KHÔNG chạy `seed`/`db push`/`import` — vì CSDL đã phục hồi đầy đủ ở B3 (chạy sẽ ghi đè/mất dữ liệu).
+>
+> **Bác sĩ:** nếu server cũ vẫn đang là bác sĩ MẪU (tên Nguyễn Văn An, Hoàng Minh
+> Đức...) thì sau khi build chạy 1 lần để lấy bác sĩ THẬT từ 24 khoa:
+> ```powershell
+> npx tsx prisma/extract-doctors.ts
+> ```
+> Nếu server cũ đã có bác sĩ thật rồi thì bỏ qua (migrate đã mang sang).
 
 ### B7. Chạy app bằng PM2
 ```powershell
