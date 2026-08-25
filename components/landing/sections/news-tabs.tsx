@@ -24,7 +24,9 @@ export interface NewsTabData {
 
 export function NewsTabs({ title, tabs }: { title: string; tabs: NewsTabData[] }) {
   const usable = tabs.filter((t) => t.posts.length > 0)
-  const [active, setActive] = useState(0)
+  // Mặc định mở tab CHỨA bài ghim (nếu có) → tin ưu tiên hiện ngay, khỏi phải bấm tab.
+  const pinnedTab = usable.findIndex((t) => t.posts.some((p) => p.pinned))
+  const [active, setActive] = useState(pinnedTab >= 0 ? pinnedTab : 0)
   if (usable.length === 0) return null
 
   const activeTab = usable[Math.min(active, usable.length - 1)]
