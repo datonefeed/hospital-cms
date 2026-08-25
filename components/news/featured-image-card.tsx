@@ -1,8 +1,10 @@
 'use client'
 
 import { useState } from 'react'
-import { Upload, X } from 'lucide-react'
+import { Upload, X, Loader2 } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { MediaLibraryModal } from '@/components/shared/media-library-modal'
 
 interface FeaturedImageCardProps {
   image: string | null
@@ -10,26 +12,39 @@ interface FeaturedImageCardProps {
   onImageRemove: () => void
 }
 
-export function FeaturedImageCard({
-  image,
-  onImageSelect,
-  onImageRemove,
-}: FeaturedImageCardProps) {
+export function FeaturedImageCard({ image, onImageSelect, onImageRemove }: FeaturedImageCardProps) {
   const [isDragging, setIsDragging] = useState(false)
+  const [uploading, setUploading] = useState(false)
+  const [pickerOpen, setPickerOpen] = useState(false)
 
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault()
-    setIsDragging(true)
-  }
-
-  const handleDragLeave = () => {
-    setIsDragging(false)
+  // Tải ảnh lên /uploads (KHÔNG nhúng base64 — base64 phình DB + vượt giới hạn Server Action gây lỗi 500).
+  const uploadFile = async (file: File) => {
+    if (!file.type.startsWith('image/')) {
+      toast.error('Vui lòng chọn tệp ảnh.')
+      return
+    }
+    setUploading(true)
+    try {
+      const fd = new FormData()
+      fd.append('files', file)
+      const res = await fetch('/api/upload', { method: 'POST', body: fd })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(data?.error || 'Tải ảnh thất bại')
+      const url = data?.files?.[0]?.url
+      if (!url) throw new Error('Không nhận được đường dẫn ảnh')
+      onImageSelect(url)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Tải ảnh thất bại')
+    } finally {
+      setUploading(false)
+    }
   }
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault()
     setIsDragging(false)
-    // Handle file drop
+    const file = e.dataTransfer.files?.[0]
+    if (file) uploadFile(file)
   }
 
   return (
@@ -38,12 +53,10 @@ export function FeaturedImageCard({
 
       {image ? (
         <div className="relative">
-          <img
-            src={image}
-            alt="Featured"
-            className="w-full h-48 object-cover rounded-lg"
-          />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={image} alt="Featured" className="w-full h-48 object-cover rounded-lg" />
           <button
+            type="button"
             onClick={onImageRemove}
             className="absolute top-2 right-2 bg-red-500 text-white p-1 rounded-full hover:bg-red-600"
           >
@@ -52,32 +65,34 @@ export function FeaturedImageCard({
         </div>
       ) : (
         <>
-          {/* Drag drop area */}
           <div
-            onDragOver={handleDragOver}
-            onDragLeave={handleDragLeave}
+            onDragOver={(e) => {
+              e.preventDefault()
+              setIsDragging(true)
+            }}
+            onDragLeave={() => setIsDragging(false)}
             onDrop={handleDrop}
             className={`border-2 border-dashed rounded-lg p-8 text-center transition ${
-              isDragging
-                ? 'border-[#0066cc] bg-blue-50'
-                : 'border-gray-300 bg-gray-50'
+              isDragging ? 'border-primary bg-blue-50' : 'border-gray-300 bg-gray-50'
             }`}
           >
-            <Upload className="mx-auto mb-2 text-gray-400" size={32} />
-            <p className="text-sm text-gray-600">Kéo thả ảnh vào đây</p>
+            {uploading ? (
+              <Loader2 className="mx-auto mb-2 text-primary animate-spin" size={32} />
+            ) : (
+              <Upload className="mx-auto mb-2 text-gray-400" size={32} />
+            )}
+            <p className="text-sm text-gray-600">{uploading ? 'Đang tải ảnh...' : 'Kéo thả ảnh vào đây'}</p>
             <p className="text-xs text-gray-500 mt-1">hoặc</p>
           </div>
 
-          {/* Action buttons */}
           <div className="flex gap-2 mt-4">
             <Button
+              type="button"
               variant="outline"
               size="sm"
               className="flex-1"
-              onClick={() => {
-                // Simulate image selection
-                onImageSelect('/hospital-intro.png')
-              }}
+              disabled={uploading}
+              onClick={() => setPickerOpen(true)}
             >
               Chọn từ thư viện
             </Button>
@@ -85,28 +100,26 @@ export function FeaturedImageCard({
               type="file"
               accept="image/*"
               className="hidden"
+              id="featured-file-input"
               onChange={(e) => {
-                if (e.target.files?.[0]) {
-                  const reader = new FileReader()
-                  reader.onload = (event) => {
-                    onImageSelect(event.target?.result as string)
-                  }
-                  reader.readAsDataURL(e.target.files[0])
-                }
+                const file = e.target.files?.[0]
+                if (file) uploadFile(file)
+                e.target.value = ''
               }}
-              id="file-input"
             />
-            <label htmlFor="file-input" className="flex-1">
-              <Button
-                variant="outline"
-                size="sm"
-                className="w-full"
-                onClick={() => document.getElementById('file-input')?.click()}
-              >
-                Tải lên
-              </Button>
-            </label>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="flex-1"
+              disabled={uploading}
+              onClick={() => document.getElementById('featured-file-input')?.click()}
+            >
+              {uploading ? 'Đang tải...' : 'Tải lên'}
+            </Button>
           </div>
+
+          <MediaLibraryModal open={pickerOpen} onOpenChange={setPickerOpen} onSelect={onImageSelect} />
         </>
       )}
     </div>
