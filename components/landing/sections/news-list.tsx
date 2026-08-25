@@ -44,14 +44,21 @@ export function NewsList({ title, showViewAll, posts }: NewsListProps) {
 
               <div className="flex-1 p-4 flex flex-col justify-between">
                 <div>
-                  {post.category && (
-                    <div
-                      className="inline-block text-white text-xs font-semibold px-3 py-1 rounded mb-3"
-                      style={{ backgroundColor: post.category.color }}
-                    >
-                      {post.category.name}
-                    </div>
-                  )}
+                  <div className="flex flex-wrap items-center gap-2 mb-3">
+                    {post.pinned && (
+                      <span className="inline-block bg-red-500 text-white text-xs font-semibold px-3 py-1 rounded">
+                        Nổi bật
+                      </span>
+                    )}
+                    {post.category && (
+                      <span
+                        className="inline-block text-white text-xs font-semibold px-3 py-1 rounded"
+                        style={{ backgroundColor: post.category.color }}
+                      >
+                        {post.category.name}
+                      </span>
+                    )}
+                  </div>
                   <h3 className="text-xl font-bold text-foreground mb-2 line-clamp-2">{post.title}</h3>
                   {post.excerpt && <p className="text-sm text-gray-600 text-muted-foreground mb-3 line-clamp-2">{post.excerpt}</p>}
                 </div>

@@ -9,6 +9,7 @@ import { EditorTopbar } from '@/components/news/editor-topbar'
 import { EditorMain } from '@/components/news/editor-main'
 import { PublishingSidebar } from '@/components/news/publishing-sidebar'
 import { FeaturedImageCard } from '@/components/news/featured-image-card'
+import { PriorityCard } from '@/components/news/priority-card'
 import { CategoriesCard } from '@/components/news/categories-card'
 import { TagsCard } from '@/components/news/tags-card'
 import { SeoCard } from '@/components/news/seo-card'
@@ -36,6 +37,8 @@ function NewsEditorPageContent() {
   const [publishDate, setPublishDate] = useState(new Date().toISOString().split('T')[0])
   const [publishTime, setPublishTime] = useState('09:00')
   const [image, setImage] = useState<string | null>(null)
+  const [pinned, setPinned] = useState(false)
+  const [bannerUntil, setBannerUntil] = useState('') // yyyy-mm-dd hoặc ''
   const [categoryId, setCategoryId] = useState<string | null>(null)
   const [tags, setTags] = useState<string[]>([])
   const [metaTitle, setMetaTitle] = useState('')
@@ -58,6 +61,8 @@ function NewsEditorPageContent() {
           setContent(post.content)
           setStatus(STATUS_FROM_PRISMA[post.status])
           setImage(post.thumbnail ?? null)
+          setPinned(post.pinned)
+          setBannerUntil(post.bannerUntil ? new Date(post.bannerUntil).toISOString().split('T')[0] : '')
           setCategoryId(post.categoryId)
           setTags(post.tags.map((t) => t.tag.name))
           setMetaTitle(post.seoTitle ?? '')
@@ -83,6 +88,8 @@ function NewsEditorPageContent() {
     content,
     thumbnail: image ?? undefined,
     status: STATUS_TO_PRISMA[nextStatus],
+    pinned,
+    bannerUntil: bannerUntil || null,
     categoryId,
     tagNames: tags,
     seoTitle: metaTitle || undefined,
@@ -200,6 +207,7 @@ function NewsEditorPageContent() {
           onPublish={handlePublish}
         />
         <FeaturedImageCard image={image} onImageSelect={setImage} onImageRemove={() => setImage(null)} />
+        <PriorityCard pinned={pinned} onPinnedChange={setPinned} bannerUntil={bannerUntil} onBannerUntilChange={setBannerUntil} />
         <CategoriesCard categories={categories} selectedCategoryId={categoryId} onCategoryChange={handleCategoryChange} />
         <TagsCard tags={tags} onAddTag={handleAddTag} onRemoveTag={handleRemoveTag} />
         <SeoCard

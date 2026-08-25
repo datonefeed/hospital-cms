@@ -10,6 +10,7 @@ export interface NewsTabCard {
   title: string
   excerpt: string | null
   thumbnail: string | null
+  pinned?: boolean
   categoryName: string | null
   categoryColor: string | null
   date: string
@@ -69,14 +70,21 @@ export function NewsTabs({ title, tabs }: { title: string; tabs: NewsTabData[] }
                 {post.thumbnail && <Image src={post.thumbnail} alt={post.title} fill className="object-cover" />}
               </div>
               <div className="p-4">
-                {post.categoryName && (
-                  <span
-                    className="inline-block text-white text-xs font-semibold px-3 py-1 rounded mb-2"
-                    style={{ backgroundColor: post.categoryColor || '#0066cc' }}
-                  >
-                    {post.categoryName}
-                  </span>
-                )}
+                <div className="flex flex-wrap items-center gap-2 mb-2">
+                  {post.pinned && (
+                    <span className="inline-block bg-red-500 text-white text-xs font-semibold px-3 py-1 rounded">
+                      Nổi bật
+                    </span>
+                  )}
+                  {post.categoryName && (
+                    <span
+                      className="inline-block text-white text-xs font-semibold px-3 py-1 rounded"
+                      style={{ backgroundColor: post.categoryColor || '#0066cc' }}
+                    >
+                      {post.categoryName}
+                    </span>
+                  )}
+                </div>
                 <h3 className="font-bold text-base text-foreground mb-2 line-clamp-2">{post.title}</h3>
                 {post.excerpt && <p className="text-sm text-gray-600 line-clamp-2 mb-2">{post.excerpt}</p>}
                 <p className="text-xs text-gray-500">{post.date}</p>

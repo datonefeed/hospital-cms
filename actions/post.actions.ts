@@ -18,6 +18,17 @@ export interface PostFormData {
   tagNames?: string[]
   seoTitle?: string
   seoDesc?: string
+  /** Ghim lên đầu danh sách tin. */
+  pinned?: boolean
+  /** ISO date (yyyy-mm-dd) — hiện bài trên hero banner tới hết ngày này; rỗng/null = không lên banner. */
+  bannerUntil?: string | null
+}
+
+/** yyyy-mm-dd -> Date cuối ngày đó (23:59:59) để banner còn hiển thị hết ngày hẹn; rỗng -> null. */
+function parseBannerUntil(value?: string | null): Date | null {
+  if (!value) return null
+  const d = new Date(`${value}T23:59:59`)
+  return isNaN(d.getTime()) ? null : d
 }
 
 const postInclude = { category: true, tags: { include: { tag: true } } } as const
@@ -39,7 +50,7 @@ export async function getPosts(filters?: { status?: Status; categoryId?: string 
       ...(filters?.categoryId ? { categoryId: filters.categoryId } : {}),
     },
     include: postInclude,
-    orderBy: { createdAt: 'desc' },
+    orderBy: [{ pinned: 'desc' }, { createdAt: 'desc' }],
   })
 }
 
@@ -83,6 +94,8 @@ export async function createPost(data: PostFormData) {
       categoryId: data.categoryId ?? null,
       seoTitle: data.seoTitle,
       seoDesc: data.seoDesc,
+      pinned: data.pinned ?? false,
+      bannerUntil: parseBannerUntil(data.bannerUntil),
       publishedAt: status === 'PUBLISHED' ? new Date() : null,
       tags: tagIds.length ? { create: tagIds.map((tagId) => ({ tagId })) } : undefined,
     },
@@ -107,6 +120,8 @@ export async function updatePost(id: string, data: Partial<PostFormData>) {
   if (data.categoryId !== undefined) updateData.categoryId = data.categoryId
   if (data.seoTitle !== undefined) updateData.seoTitle = data.seoTitle
   if (data.seoDesc !== undefined) updateData.seoDesc = data.seoDesc
+  if (data.pinned !== undefined) updateData.pinned = data.pinned
+  if (data.bannerUntil !== undefined) updateData.bannerUntil = parseBannerUntil(data.bannerUntil)
   if (data.status !== undefined) {
     updateData.status = data.status
     if (data.status === 'PUBLISHED') updateData.publishedAt = new Date()

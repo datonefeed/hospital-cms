@@ -25,8 +25,22 @@ function hexToRgba(hex: string, opacityPercent: number) {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`
 }
 
-export function HeroSlider({ config }: { config: HeroSliderConfig }) {
-  const slides = Array.isArray(config.slides) ? config.slides : []
+type BannerPost = { id: string; title: string; excerpt: string | null; thumbnail: string | null; slug: string }
+type Slide = { id: string; title: string; subtitle: string; image: string; ctaLabel: string; ctaLink: string; cover?: boolean }
+
+export function HeroSlider({ config, bannerPosts = [] }: { config: HeroSliderConfig; bannerPosts?: BannerPost[] }) {
+  // Slide từ bài "đưa lên banner" — luôn hiển thị dạng cover + phủ tối + tiêu đề (cover:true),
+  // đặt lên ĐẦU để tin quan trọng hiện trước. Slide cấu hình tay giữ nguyên chế độ fit của slider.
+  const postSlides: Slide[] = bannerPosts.map((p) => ({
+    id: `post-${p.id}`,
+    title: p.title,
+    subtitle: p.excerpt ?? '',
+    image: p.thumbnail ?? '',
+    ctaLabel: 'Xem chi tiết',
+    ctaLink: `/tin-tuc/${p.slug}`,
+    cover: true,
+  }))
+  const slides: Slide[] = [...postSlides, ...((Array.isArray(config.slides) ? config.slides : []) as Slide[])]
   const [current, setCurrent] = useState(0)
   const count = slides.length
 
@@ -55,45 +69,47 @@ export function HeroSlider({ config }: { config: HeroSliderConfig }) {
 
   return (
     <div className={`relative ${heightClass} ${contain ? 'bg-white' : 'bg-gray-200'} overflow-hidden`}>
-      {slides.map((slide, i) => (
-        <div
-          key={slide.id}
-          className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
-            i === current ? 'opacity-100' : 'opacity-0 pointer-events-none'
-          }`}
-          aria-hidden={i !== current}
-        >
-          {slide.image ? (
-            <Image src={slide.image} alt={slide.title} fill priority={i === 0} className={contain ? 'object-contain' : 'object-cover'} />
-          ) : (
-            <div className="absolute inset-0 bg-gradient-to-br from-primary to-blue-900" />
-          )}
-          {!contain && <div className="absolute inset-0" style={{ background: gradientOverlay }} />}
-          {!contain && <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />}
-
+      {slides.map((slide, i) => {
+        // slide bài banner (cover:true) luôn cover+chữ; slide tay theo fit của slider
+        const slideCover = slide.cover || !contain
+        return (
           <div
-            className={`absolute inset-0 flex flex-col items-center justify-center text-white text-center px-4 ${
-              contain ? 'hidden' : ''
+            key={slide.id}
+            className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
+              i === current ? 'opacity-100' : 'opacity-0 pointer-events-none'
             }`}
+            aria-hidden={i !== current}
           >
-            {slide.title && (
-              <h2 className="text-4xl md:text-5xl font-bold mb-3 max-w-4xl leading-tight drop-shadow-lg">
-                {slide.title}
-              </h2>
+            {slide.image ? (
+              <Image src={slide.image} alt={slide.title} fill priority={i === 0} className={slideCover ? 'object-cover' : 'object-contain'} />
+            ) : (
+              <div className="absolute inset-0 bg-gradient-to-br from-primary to-blue-900" />
             )}
-            {slide.subtitle && (
-              <p className="text-lg md:text-xl mb-7 max-w-2xl text-white/95 drop-shadow-md">{slide.subtitle}</p>
-            )}
-            {slide.ctaLabel && (
-              <Link href={slide.ctaLink || '#'} prefetch={false}>
-                <Button size="lg" className="bg-accent hover:bg-orange-500 text-white font-semibold shadow-lg">
-                  {slide.ctaLabel}
-                </Button>
-              </Link>
+            {slideCover && <div className="absolute inset-0" style={{ background: gradientOverlay }} />}
+            {slideCover && <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />}
+
+            {slideCover && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-white text-center px-4">
+                {slide.title && (
+                  <h2 className="text-4xl md:text-5xl font-bold mb-3 max-w-4xl leading-tight drop-shadow-lg">
+                    {slide.title}
+                  </h2>
+                )}
+                {slide.subtitle && (
+                  <p className="text-lg md:text-xl mb-7 max-w-2xl text-white/95 drop-shadow-md">{slide.subtitle}</p>
+                )}
+                {slide.ctaLabel && (
+                  <Link href={slide.ctaLink || '#'} prefetch={false}>
+                    <Button size="lg" className="bg-accent hover:bg-orange-500 text-white font-semibold shadow-lg">
+                      {slide.ctaLabel}
+                    </Button>
+                  </Link>
+                )}
+              </div>
             )}
           </div>
-        </div>
-      ))}
+        )
+      })}
 
       {count > 1 && (
         <>

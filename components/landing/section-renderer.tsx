@@ -56,8 +56,17 @@ export default async function SectionRenderer({ section }: { section: Section })
     case 'hero':
       return <HeroBanner config={normalizeConfig<HeroConfig>(section.type, section.config)} />
 
-    case 'hero_slider':
-      return <HeroSlider config={normalizeConfig<HeroSliderConfig>(section.type, section.config)} />
+    case 'hero_slider': {
+      const cfg = normalizeConfig<HeroSliderConfig>(section.type, section.config)
+      // Bài đang trong hạn "đưa lên banner" → chèn thành slide (tự rớt khi quá hạn).
+      const bannerPosts = await prisma.post.findMany({
+        where: { status: 'PUBLISHED', bannerUntil: { gt: new Date() } },
+        orderBy: { publishedAt: 'desc' },
+        take: 5,
+        select: { id: true, title: true, excerpt: true, thumbnail: true, slug: true },
+      })
+      return <HeroSlider config={cfg} bannerPosts={bannerPosts} />
+    }
 
     case 'service_grid':
       return <ServiceGrid config={normalizeConfig<ServiceGridConfig>(section.type, section.config)} />
@@ -70,7 +79,7 @@ export default async function SectionRenderer({ section }: { section: Section })
       const posts = await prisma.post.findMany({
         where: { status: 'PUBLISHED', ...(cfg.categoryId ? { categoryId: cfg.categoryId } : {}) },
         include: { category: true },
-        orderBy: { publishedAt: 'desc' },
+        orderBy: [{ pinned: 'desc' }, { publishedAt: 'desc' }],
         take: Math.max(1, Math.min(cfg.count || 3, 12)),
       })
       return <NewsList title={cfg.title} showViewAll={cfg.showViewAll} posts={posts} />
@@ -85,7 +94,7 @@ export default async function SectionRenderer({ section }: { section: Section })
           const tabPosts = await prisma.post.findMany({
             where: { status: 'PUBLISHED', ...(t.categoryId ? { categoryId: t.categoryId } : {}) },
             include: { category: true },
-            orderBy: { publishedAt: 'desc' },
+            orderBy: [{ pinned: 'desc' }, { publishedAt: 'desc' }],
             take,
           })
           return {
@@ -97,6 +106,7 @@ export default async function SectionRenderer({ section }: { section: Section })
               title: p.title,
               excerpt: p.excerpt,
               thumbnail: p.thumbnail,
+              pinned: p.pinned,
               categoryName: p.category?.name ?? null,
               categoryColor: p.category?.color ?? null,
               date: (p.publishedAt ?? p.createdAt).toLocaleDateString('vi-VN'),

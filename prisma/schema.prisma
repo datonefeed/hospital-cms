@@ -90,6 +90,8 @@ model Post {
   seoTitle    String?
   seoDesc     String?
   views       Int        @default(0)
+  pinned      Boolean    @default(false)  // Ghim lên đầu danh sách tin
+  bannerUntil DateTime?  // Nếu có + còn hạn: hiện bài trên hero banner trang chủ tới thời điểm này
   publishedAt DateTime?
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
