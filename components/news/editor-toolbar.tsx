@@ -30,6 +30,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { uploadToUploads } from '@/lib/upload-file'
 
 interface EditorToolbarProps {
   editor: Editor | null
@@ -94,13 +95,7 @@ export function EditorToolbar({ editor }: EditorToolbarProps) {
     }
     setUploading(kind)
     try {
-      const fd = new FormData()
-      fd.append('files', file)
-      const res = await fetch('/api/upload', { method: 'POST', body: fd })
-      const data = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(data?.error || 'Tải lên thất bại')
-      const url = data?.files?.[0]?.url
-      if (!url) throw new Error('Không nhận được đường dẫn tệp')
+      const url = await uploadToUploads(file)
       if (kind === 'image') editor.chain().focus().setImage({ src: url }).run()
       else editor.chain().focus().insertContent(`<video src="${url}"></video>`).run()
     } catch (err) {
@@ -225,6 +220,22 @@ export function EditorToolbar({ editor }: EditorToolbarProps) {
           {btn(<AlignLeft size={16} />, 'Ảnh căn trái', () => setImgAlign('left'))}
           {btn(<AlignCenter size={16} />, 'Ảnh căn giữa', () => setImgAlign('center'))}
           {btn(<AlignRight size={16} />, 'Ảnh căn phải', () => setImgAlign('right'))}
+        </div>
+      )}
+
+      {/* Thanh điều khiển BẢNG — hiện khi con trỏ đang trong bảng */}
+      {editor.isActive('table') && (
+        <div className="flex flex-wrap items-center gap-1 w-full mt-2 pt-2 border-t border-gray-200">
+          <span className="text-xs text-gray-500 mr-1">Bảng:</span>
+          <Button size="sm" variant="outline" type="button" className="h-7 px-2 text-xs" onClick={() => editor.chain().focus().addRowBefore().run()}>+ Hàng trên</Button>
+          <Button size="sm" variant="outline" type="button" className="h-7 px-2 text-xs" onClick={() => editor.chain().focus().addRowAfter().run()}>+ Hàng dưới</Button>
+          <Button size="sm" variant="outline" type="button" className="h-7 px-2 text-xs" onClick={() => editor.chain().focus().deleteRow().run()}>Xóa hàng</Button>
+          <div className="w-px h-5 bg-gray-300 mx-1" />
+          <Button size="sm" variant="outline" type="button" className="h-7 px-2 text-xs" onClick={() => editor.chain().focus().addColumnBefore().run()}>+ Cột trái</Button>
+          <Button size="sm" variant="outline" type="button" className="h-7 px-2 text-xs" onClick={() => editor.chain().focus().addColumnAfter().run()}>+ Cột phải</Button>
+          <Button size="sm" variant="outline" type="button" className="h-7 px-2 text-xs" onClick={() => editor.chain().focus().deleteColumn().run()}>Xóa cột</Button>
+          <div className="w-px h-5 bg-gray-300 mx-1" />
+          <Button size="sm" variant="outline" type="button" className="h-7 px-2 text-xs text-red-600 border-red-200 hover:bg-red-50" onClick={() => editor.chain().focus().deleteTable().run()}>Xóa bảng</Button>
         </div>
       )}
 

@@ -1,5 +1,7 @@
 'use client'
 
+import { useEffect } from 'react'
+import { toast } from 'sonner'
 import { EditorContent, useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import TiptapYoutube from '@tiptap/extension-youtube'
@@ -13,6 +15,7 @@ import { Video } from '@/lib/tiptap/video-node'
 import { EditorToolbar } from './editor-toolbar'
 import { Button } from '@/components/ui/button'
 import { slugifyVi } from '@/lib/unique-slug'
+import { uploadToUploads } from '@/lib/upload-file'
 
 interface EditorMainProps {
   title: string
@@ -54,6 +57,34 @@ export function EditorMain({
       },
     },
   })
+
+  // Dán (Ctrl+V) hoặc kéo-thả ẢNH thẳng vào bài → tự upload lên /uploads (không nhét base64).
+  useEffect(() => {
+    if (!editor) return
+    const dom = editor.view.dom
+    const insertImageFiles = (files: File[]) => {
+      const imgs = files.filter((f) => f.type.startsWith('image/'))
+      if (!imgs.length) return false
+      imgs.forEach((f) =>
+        uploadToUploads(f)
+          .then((url) => editor.chain().focus().setImage({ src: url }).run())
+          .catch((err) => toast.error(err instanceof Error ? err.message : 'Tải ảnh thất bại')),
+      )
+      return true
+    }
+    const onPaste = (e: ClipboardEvent) => {
+      if (insertImageFiles(Array.from(e.clipboardData?.files || []))) e.preventDefault()
+    }
+    const onDrop = (e: DragEvent) => {
+      if (insertImageFiles(Array.from(e.dataTransfer?.files || []))) e.preventDefault()
+    }
+    dom.addEventListener('paste', onPaste)
+    dom.addEventListener('drop', onDrop)
+    return () => {
+      dom.removeEventListener('paste', onPaste)
+      dom.removeEventListener('drop', onDrop)
+    }
+  }, [editor])
 
   const generateSlugFromTitle = () => {
     onSlugChange(slugifyVi(title))
