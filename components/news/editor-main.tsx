@@ -99,7 +99,7 @@ export function EditorMain({
       <div className="flex-1 px-6 py-6 bg-white overflow-y-auto">
         <EditorContent
           editor={editor}
-          className="h-full min-h-[500px] p-4 border border-gray-200 rounded-lg focus-within:border-[#0066cc] focus-within:ring-1 focus-within:ring-[#0066cc]"
+          className="min-h-[500px] p-4 border border-gray-200 rounded-lg focus-within:border-[#0066cc] focus-within:ring-1 focus-within:ring-[#0066cc]"
         />
       </div>
     </div>
