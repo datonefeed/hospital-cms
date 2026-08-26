@@ -1,5 +1,6 @@
 'use client'
 
+import { useRef, useState } from 'react'
 import type { Editor } from '@tiptap/react'
 import {
   Bold,
@@ -12,6 +13,7 @@ import {
   Link2,
   List,
   ListOrdered,
+  Loader2,
   Quote,
   RotateCcw,
   RotateCw,
@@ -19,6 +21,7 @@ import {
   Underline,
   Video,
 } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 
 interface EditorToolbarProps {
@@ -26,6 +29,8 @@ interface EditorToolbarProps {
 }
 
 export function EditorToolbar({ editor }: EditorToolbarProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const [uploading, setUploading] = useState(false)
   if (!editor) return null
 
   const toolbarButton = (
@@ -59,10 +64,31 @@ export function EditorToolbar({ editor }: EditorToolbarProps) {
     editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run()
   }
 
+  // Chèn ảnh bằng cách UPLOAD từ máy (không bắt nhập URL). Ảnh lưu /uploads, chèn theo đường dẫn.
   const handleImage = () => {
-    const url = window.prompt('Nhập URL hình ảnh:')
-    if (!url) return
-    editor.chain().focus().setImage({ src: url }).run()
+    if (!uploading) fileInputRef.current?.click()
+  }
+
+  const uploadAndInsert = async (file: File) => {
+    if (!file.type.startsWith('image/')) {
+      toast.error('Vui lòng chọn tệp ảnh.')
+      return
+    }
+    setUploading(true)
+    try {
+      const fd = new FormData()
+      fd.append('files', file)
+      const res = await fetch('/api/upload', { method: 'POST', body: fd })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(data?.error || 'Tải ảnh thất bại')
+      const url = data?.files?.[0]?.url
+      if (!url) throw new Error('Không nhận được đường dẫn ảnh')
+      editor.chain().focus().setImage({ src: url }).run()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Tải ảnh thất bại')
+    } finally {
+      setUploading(false)
+    }
   }
 
   const handleVideo = () => {
@@ -100,7 +126,11 @@ export function EditorToolbar({ editor }: EditorToolbarProps) {
       {/* Media & embeds */}
       <div className="flex gap-1 border-r border-gray-300 pr-3">
         {toolbarButton(<Link2 size={18} />, 'Chèn liên kết', handleLink, editor.isActive('link'))}
-        {toolbarButton(<ImageIcon size={18} />, 'Chèn ảnh', handleImage)}
+        {toolbarButton(
+          uploading ? <Loader2 size={18} className="animate-spin" /> : <ImageIcon size={18} />,
+          uploading ? 'Đang tải ảnh...' : 'Chèn ảnh (tải từ máy)',
+          handleImage,
+        )}
         {toolbarButton(<Video size={18} />, 'Chèn video', handleVideo)}
         {toolbarButton(<TableIcon size={18} />, 'Chèn bảng', handleTable)}
       </div>
@@ -116,6 +146,19 @@ export function EditorToolbar({ editor }: EditorToolbarProps) {
         {toolbarButton(<RotateCcw size={18} />, 'Hoàn tác (Ctrl+Z)', () => editor.chain().focus().undo().run())}
         {toolbarButton(<RotateCw size={18} />, 'Làm lại (Ctrl+Shift+Z)', () => editor.chain().focus().redo().run())}
       </div>
+
+      {/* Input file ẩn cho nút chèn ảnh (upload từ máy) */}
+      <input
+        type="file"
+        accept="image/*"
+        ref={fileInputRef}
+        className="hidden"
+        onChange={(e) => {
+          const file = e.target.files?.[0]
+          if (file) uploadAndInsert(file)
+          e.target.value = ''
+        }}
+      />
     </div>
   )
 }

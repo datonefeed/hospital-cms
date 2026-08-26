@@ -71,7 +71,23 @@ export default async function PostPage({ params }: PostPageProps) {
         )}
 
         <div
-          className="prose max-w-none text-gray-700 leading-relaxed [&_p]:mb-4 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:mt-8 [&_h2]:mb-4 [&_img]:rounded-lg"
+          className={
+            'max-w-none text-gray-700 leading-relaxed ' +
+            '[&_p]:mb-4 ' +
+            '[&_h1]:text-3xl [&_h1]:font-bold [&_h1]:mt-8 [&_h1]:mb-4 ' +
+            '[&_h2]:text-2xl [&_h2]:font-bold [&_h2]:mt-8 [&_h2]:mb-4 ' +
+            '[&_h3]:text-xl [&_h3]:font-semibold [&_h3]:mt-6 [&_h3]:mb-3 ' +
+            '[&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mb-4 [&_ul]:space-y-1 ' +
+            '[&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mb-4 [&_ol]:space-y-1 ' +
+            '[&_a]:text-primary [&_a]:underline [&_strong]:font-semibold ' +
+            // Ảnh chèn trong bài: responsive, không tràn khung, căn giữa
+            '[&_img]:max-w-full [&_img]:h-auto [&_img]:rounded-lg [&_img]:my-4 [&_img]:mx-auto ' +
+            '[&_blockquote]:border-l-4 [&_blockquote]:border-primary [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-gray-600 [&_blockquote]:my-4 ' +
+            '[&_pre]:bg-gray-100 [&_pre]:rounded-lg [&_pre]:p-4 [&_pre]:overflow-x-auto [&_pre]:my-4 ' +
+            '[&_table]:w-full [&_table]:my-4 [&_table]:border-collapse [&_td]:border [&_td]:border-gray-300 [&_td]:p-2 [&_th]:border [&_th]:border-gray-300 [&_th]:p-2 [&_th]:bg-gray-50 ' +
+            // Video YouTube nhúng: full width, tỉ lệ 16:9
+            '[&_iframe]:w-full [&_iframe]:aspect-video [&_iframe]:rounded-lg [&_iframe]:my-4'
+          }
           dangerouslySetInnerHTML={{ __html: post.content }}
         />
 
