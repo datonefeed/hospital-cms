@@ -2,7 +2,7 @@
 
 import { useRef } from 'react'
 import { NodeViewWrapper, type NodeViewProps } from '@tiptap/react'
-import { GripVertical } from 'lucide-react'
+import { GripVertical, X } from 'lucide-react'
 
 /**
  * Hiển thị ảnh trong editor có NẮM GÓC KÉO để chỉnh kích thước trực tiếp.
@@ -10,7 +10,7 @@ import { GripVertical } from 'lucide-react'
  * Lưu ý: HTML lưu ra vẫn do renderHTML của extension quyết định (style width + margin),
  * NodeView chỉ là giao diện lúc soạn.
  */
-export function ResizableImageView({ node, updateAttributes, selected }: NodeViewProps) {
+export function ResizableImageView({ node, updateAttributes, selected, deleteNode }: NodeViewProps) {
   const { src, alt, width, align } = node.attrs as { src: string; alt?: string; width?: string; align?: string }
   const imgRef = useRef<HTMLImageElement>(null)
 
@@ -72,6 +72,19 @@ export function ResizableImageView({ node, updateAttributes, selected }: NodeVie
       >
         <GripVertical size={12} /> Kéo để di chuyển{width ? ` · ${width}` : ''}
       </span>
+
+      {/* Nút XÓA ảnh */}
+      <button
+        type="button"
+        onClick={() => deleteNode()}
+        contentEditable={false}
+        title="Xóa ảnh"
+        className={`absolute -top-3 right-1 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-white shadow transition-opacity hover:bg-red-600 ${
+          selected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+        }`}
+      >
+        <X size={13} />
+      </button>
 
       {selected && (
         <>
