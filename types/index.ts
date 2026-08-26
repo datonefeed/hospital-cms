@@ -160,6 +160,7 @@ export type SectionType =
   | 'text_image'
   | 'news'
   | 'news_tabs'
+  | 'news_featured'
   | 'gallery'
   | 'video'
   | 'contact'

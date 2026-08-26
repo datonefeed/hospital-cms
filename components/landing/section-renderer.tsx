@@ -26,6 +26,7 @@ import { HeroSlider } from './sections/hero-slider'
 import { ServiceGrid } from './sections/service-grid'
 import { TextImage } from './sections/text-image'
 import { NewsList } from './sections/news-list'
+import { FeaturedNews } from './sections/news-featured'
 import { NewsTabs, type NewsTabData } from './sections/news-tabs'
 import { Gallery } from './sections/gallery'
 import { VideoSection } from './sections/video-section'
@@ -84,6 +85,17 @@ export default async function SectionRenderer({ section }: { section: Section })
         take: Math.max(1, Math.min(cfg.count || 3, 12)),
       })
       return <NewsList title={cfg.title} showViewAll={cfg.showViewAll} posts={posts} />
+    }
+
+    case 'news_featured': {
+      const cfg = normalizeConfig<NewsConfig>(section.type, section.config)
+      const posts = await prisma.post.findMany({
+        where: { AND: [publicVisiblePostWhere(), cfg.categoryId ? { categoryId: cfg.categoryId } : {}] },
+        include: { category: true },
+        orderBy: [{ pinned: 'desc' }, { publishedAt: 'desc' }],
+        take: Math.max(3, Math.min(cfg.count || 5, 9)),
+      })
+      return <FeaturedNews title={cfg.title} showViewAll={cfg.showViewAll} posts={posts} />
     }
 
     case 'news_tabs': {

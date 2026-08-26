@@ -10,6 +10,7 @@ export const SECTION_LABELS: Record<SectionType, string> = {
   service_grid: 'Grid Tiện ích',
   news: 'Danh sách tin tức',
   news_tabs: 'Tin tức (Tab chuyên mục)',
+  news_featured: 'Tin nổi bật (1 lớn + danh sách)',
   gallery: 'Thư viện ảnh',
   video: 'Video',
   contact: 'Biểu mẫu liên hệ',

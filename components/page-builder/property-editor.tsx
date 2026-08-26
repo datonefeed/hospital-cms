@@ -58,6 +58,7 @@ export function PropertyEditor() {
         {section.type === 'text_image' && <TextImageEditor data={data as any} onChange={handleChange} />}
         {section.type === 'service_grid' && <ServiceGridEditor data={data as any} onChange={handleChange} />}
         {section.type === 'news' && <NewsEditor data={data as any} onChange={handleChange} />}
+        {section.type === 'news_featured' && <NewsEditor data={data as any} onChange={handleChange} />}
         {section.type === 'news_tabs' && <NewsTabsEditor data={data as any} onChange={handleChange} />}
         {section.type === 'gallery' && <GalleryEditor data={data as any} onChange={handleChange} />}
         {section.type === 'video' && <VideoEditor data={data as any} onChange={handleChange} />}

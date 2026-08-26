@@ -104,6 +104,16 @@ function renderSection(section: Section) {
         />
       )
     }
+    case 'news_featured': {
+      const count = typeof cfg.count === 'number' ? cfg.count : 5
+      return (
+        <DataPlaceholder
+          icon={Newspaper}
+          label={cfg.title || 'Tin nổi bật'}
+          hint={`1 bài lớn + ${Math.max(0, count - 1)} bài danh sách (bài ghim/mới nhất) khi trang public hoạt động.`}
+        />
+      )
+    }
     default:
       return null
   }
@@ -111,7 +121,8 @@ function renderSection(section: Section) {
 
 export function SectionPreview({ section }: { section: Section }) {
   // team/news là placeholder gọn — không cần thu nhỏ. Còn lại thu nhỏ để gọn trong canvas.
-  const isPlaceholder = section.type === 'team' || section.type === 'news' || section.type === 'news_tabs'
+  const isPlaceholder =
+    section.type === 'team' || section.type === 'news' || section.type === 'news_tabs' || section.type === 'news_featured'
   const content = renderSection(section)
   if (!content) {
     return (

@@ -42,6 +42,8 @@ export function getDefaultSectionConfig(type: SectionType): Record<string, any> 
       }
     case 'news':
       return { title: 'Tin tức mới', count: 3, categoryId: null, showViewAll: true }
+    case 'news_featured':
+      return { title: 'Tin nổi bật', count: 5, categoryId: null, showViewAll: true }
     case 'gallery':
       return { title: 'Thư viện ảnh', columns: 3, images: [] }
     case 'video':

@@ -20,6 +20,7 @@ import {
   Bell,
   Quote,
   AlignLeft,
+  Star,
 } from 'lucide-react'
 
 interface SectionTemplate {
@@ -71,6 +72,13 @@ const SECTION_TEMPLATES: SectionTemplate[] = [
     label: 'Tin tức (Tab chuyên mục)',
     icon: <LayoutList size={20} />,
     description: 'Tin theo tab chuyên mục',
+    color: 'bg-yellow-50 hover:bg-yellow-100',
+  },
+  {
+    id: 'news_featured',
+    label: 'Tin nổi bật',
+    icon: <Star size={20} />,
+    description: '1 bài lớn + danh sách',
     color: 'bg-yellow-50 hover:bg-yellow-100',
   },
   {
