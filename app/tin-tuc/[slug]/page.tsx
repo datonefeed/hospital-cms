@@ -86,7 +86,9 @@ export default async function PostPage({ params }: PostPageProps) {
             '[&_pre]:bg-gray-100 [&_pre]:rounded-lg [&_pre]:p-4 [&_pre]:overflow-x-auto [&_pre]:my-4 ' +
             '[&_table]:w-full [&_table]:my-4 [&_table]:border-collapse [&_td]:border [&_td]:border-gray-300 [&_td]:p-2 [&_th]:border [&_th]:border-gray-300 [&_th]:p-2 [&_th]:bg-gray-50 ' +
             // Video YouTube nhúng: full width, tỉ lệ 16:9
-            '[&_iframe]:w-full [&_iframe]:aspect-video [&_iframe]:rounded-lg [&_iframe]:my-4'
+            '[&_iframe]:w-full [&_iframe]:aspect-video [&_iframe]:rounded-lg [&_iframe]:my-4 ' +
+            // Video tải lên (HTML5) + đường kẻ ngang + tô nền chữ
+            '[&_video]:w-full [&_video]:rounded-lg [&_video]:my-4 [&_hr]:my-6 [&_hr]:border-gray-300'
           }
           dangerouslySetInnerHTML={{ __html: post.content }}
         />
