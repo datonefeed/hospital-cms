@@ -6,7 +6,7 @@ import { Header } from '@/components/header'
 import { Navigation } from '@/components/navigation'
 import { Footer } from '@/components/footer'
 import { QuickActions } from '@/components/quick-actions'
-import { getPosts, getCategories } from '@/actions/post.actions'
+import { getPublicPosts, getCategories } from '@/actions/post.actions'
 
 export const dynamic = 'force-dynamic'
 
@@ -27,7 +27,7 @@ export default async function NewsListPage({ searchParams }: NewsListPageProps) 
   const categories = await getCategories()
   const activeCategory = categoryParam ? categories.find((c) => c.slug === categoryParam) : undefined
 
-  const allPosts = await getPosts({ status: 'PUBLISHED', ...(activeCategory ? { categoryId: activeCategory.id } : {}) })
+  const allPosts = await getPublicPosts(activeCategory?.id)
   const totalPages = Math.max(1, Math.ceil(allPosts.length / PAGE_SIZE))
   const posts = allPosts.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
 

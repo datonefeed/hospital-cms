@@ -90,6 +90,7 @@ function NewsEditorPageContent() {
     status: STATUS_TO_PRISMA[nextStatus],
     pinned,
     bannerUntil: bannerUntil || null,
+    publishAt: nextStatus === 'scheduled' ? new Date(`${publishDate}T${publishTime || '00:00'}`).toISOString() : undefined,
     categoryId,
     tagNames: tags,
     seoTitle: metaTitle || undefined,
@@ -139,8 +140,10 @@ function NewsEditorPageContent() {
   }
 
   const handlePublish = async () => {
-    const result = await persist('published')
-    if (result) toast.success('Bài viết đã được đăng!')
+    // Tôn trọng lựa chọn ở ô Trạng thái: 'Lên lịch' -> lưu SCHEDULED kèm thời điểm hẹn.
+    const target: UiStatus = status === 'scheduled' ? 'scheduled' : 'published'
+    const result = await persist(target)
+    if (result) toast.success(target === 'scheduled' ? 'Đã lên lịch đăng bài!' : 'Bài viết đã được đăng!')
   }
 
   const handleCategoryChange = (id: string) => {

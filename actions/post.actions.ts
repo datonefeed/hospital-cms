@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/prisma'
 import { generateUniqueSlug } from '@/lib/unique-slug'
 import { logActivity } from '@/lib/activity-log'
+import { publicVisiblePostWhere } from '@/lib/post-visibility'
 import type { Status } from '@/types'
 
 export interface PostFormData {
@@ -22,6 +23,18 @@ export interface PostFormData {
   pinned?: boolean
   /** ISO date (yyyy-mm-dd) — hiện bài trên hero banner tới hết ngày này; rỗng/null = không lên banner. */
   bannerUntil?: string | null
+  /** ISO datetime — thời điểm đăng khi status = SCHEDULED (lên lịch). */
+  publishAt?: string | null
+}
+
+/** Tính publishedAt theo trạng thái: đăng ngay = bây giờ; lên lịch = thời điểm hẹn; nháp = null. */
+function resolvePublishedAt(status: Status, publishAt?: string | null): Date | null {
+  if (status === 'PUBLISHED') return new Date()
+  if (status === 'SCHEDULED') {
+    const d = publishAt ? new Date(publishAt) : null
+    return d && !isNaN(d.getTime()) ? d : new Date()
+  }
+  return null
 }
 
 /** yyyy-mm-dd -> Date cuối ngày đó (23:59:59) để banner còn hiển thị hết ngày hẹn; rỗng -> null. */
@@ -58,9 +71,18 @@ export async function getPostById(id: string) {
   return prisma.post.findUnique({ where: { id }, include: postInclude })
 }
 
-/** Dùng cho trang chi tiết bài viết công khai — chỉ trả về bài đã PUBLISHED. */
+/** Dùng cho trang chi tiết bài viết công khai — bài đã đăng HOẶC lên lịch đã tới giờ. */
 export async function getPostBySlug(slug: string) {
-  return prisma.post.findFirst({ where: { slug, status: 'PUBLISHED' }, include: postInclude })
+  return prisma.post.findFirst({ where: { AND: [{ slug }, publicVisiblePostWhere()] }, include: postInclude })
+}
+
+/** Danh sách bài công khai (đã đăng + lên lịch đã tới giờ), bài ghim lên đầu. */
+export async function getPublicPosts(categoryId?: string) {
+  return prisma.post.findMany({
+    where: { AND: [publicVisiblePostWhere(), categoryId ? { categoryId } : {}] },
+    include: postInclude,
+    orderBy: [{ pinned: 'desc' }, { publishedAt: 'desc' }],
+  })
 }
 
 /** Không có trong mục 7 — cần để CategoriesCard chọn chuyên mục thật thay vì danh sách hardcode. */
@@ -96,7 +118,7 @@ export async function createPost(data: PostFormData) {
       seoDesc: data.seoDesc,
       pinned: data.pinned ?? false,
       bannerUntil: parseBannerUntil(data.bannerUntil),
-      publishedAt: status === 'PUBLISHED' ? new Date() : null,
+      publishedAt: resolvePublishedAt(status, data.publishAt),
       tags: tagIds.length ? { create: tagIds.map((tagId) => ({ tagId })) } : undefined,
     },
     include: postInclude,
@@ -124,7 +146,7 @@ export async function updatePost(id: string, data: Partial<PostFormData>) {
   if (data.bannerUntil !== undefined) updateData.bannerUntil = parseBannerUntil(data.bannerUntil)
   if (data.status !== undefined) {
     updateData.status = data.status
-    if (data.status === 'PUBLISHED') updateData.publishedAt = new Date()
+    updateData.publishedAt = resolvePublishedAt(data.status, data.publishAt)
   }
 
   if (data.tagNames) {

@@ -72,7 +72,7 @@ export function SeoCard({
             <p className="text-blue-600 hover:underline cursor-pointer">
               {metaTitle || 'Tiêu đề bài viết'}
             </p>
-            <p className="text-green-700 text-xs mt-1">benhvienhaiduong.vn</p>
+            <p className="text-green-700 text-xs mt-1">benhviennhihaiduong.vn</p>
             <p className="text-gray-700 text-sm mt-1 line-clamp-2">
               {metaDescription ||
                 'Mô tả bài viết sẽ hiển thị dưới đây...'}

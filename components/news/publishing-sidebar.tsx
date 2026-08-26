@@ -47,11 +47,11 @@ export function PublishingSidebar({
             </select>
           </div>
 
-          {/* Date & Time */}
-          {status !== 'draft' && (
-            <div className="space-y-2">
+          {/* Ngày giờ hẹn — chỉ hiện khi Lên lịch (bài tự đăng đúng thời điểm này) */}
+          {status === 'scheduled' && (
+            <div className="space-y-2 rounded-lg bg-blue-50 p-3">
               <Label htmlFor="publish-date" className="text-sm font-medium">
-                Ngày đăng
+                Ngày đăng dự kiến
               </Label>
               <input
                 id="publish-date"
@@ -71,6 +71,7 @@ export function PublishingSidebar({
                 onChange={(e) => onPublishTimeChange(e.target.value)}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none focus:border-[#0066cc]"
               />
+              <p className="text-xs text-gray-500">Bài sẽ tự động hiển thị công khai đúng thời điểm này.</p>
             </div>
           )}
 

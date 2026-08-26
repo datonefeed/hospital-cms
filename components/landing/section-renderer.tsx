@@ -1,5 +1,6 @@
 import type { Section } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
+import { publicVisiblePostWhere } from '@/lib/post-visibility'
 import { getDefaultSectionConfig } from '@/lib/section-defaults'
 import type {
   AnnouncementConfig,
@@ -60,7 +61,7 @@ export default async function SectionRenderer({ section }: { section: Section })
       const cfg = normalizeConfig<HeroSliderConfig>(section.type, section.config)
       // Bài đang trong hạn "đưa lên banner" → chèn thành slide (tự rớt khi quá hạn).
       const bannerPosts = await prisma.post.findMany({
-        where: { status: 'PUBLISHED', bannerUntil: { gt: new Date() } },
+        where: { AND: [publicVisiblePostWhere(), { bannerUntil: { gt: new Date() } }] },
         orderBy: { publishedAt: 'desc' },
         take: 5,
         select: { id: true, title: true, excerpt: true, thumbnail: true, slug: true },
@@ -77,7 +78,7 @@ export default async function SectionRenderer({ section }: { section: Section })
     case 'news': {
       const cfg = normalizeConfig<NewsConfig>(section.type, section.config)
       const posts = await prisma.post.findMany({
-        where: { status: 'PUBLISHED', ...(cfg.categoryId ? { categoryId: cfg.categoryId } : {}) },
+        where: { AND: [publicVisiblePostWhere(), cfg.categoryId ? { categoryId: cfg.categoryId } : {}] },
         include: { category: true },
         orderBy: [{ pinned: 'desc' }, { publishedAt: 'desc' }],
         take: Math.max(1, Math.min(cfg.count || 3, 12)),
@@ -92,7 +93,7 @@ export default async function SectionRenderer({ section }: { section: Section })
       const resolved: NewsTabData[] = await Promise.all(
         tabs.map(async (t) => {
           const tabPosts = await prisma.post.findMany({
-            where: { status: 'PUBLISHED', ...(t.categoryId ? { categoryId: t.categoryId } : {}) },
+            where: { AND: [publicVisiblePostWhere(), t.categoryId ? { categoryId: t.categoryId } : {}] },
             include: { category: true },
             orderBy: [{ pinned: 'desc' }, { publishedAt: 'desc' }],
             take,
