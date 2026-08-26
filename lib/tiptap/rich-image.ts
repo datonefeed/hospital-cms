@@ -1,10 +1,16 @@
 import Image from '@tiptap/extension-image'
+import { ReactNodeViewRenderer } from '@tiptap/react'
+import { ResizableImageView } from '@/components/news/resizable-image-view'
 
 /**
- * Ảnh có thể chỉnh KÍCH THƯỚC (width %) và CĂN LỀ (trái/giữa/phải) qua thanh công cụ.
- * Lưu dưới dạng inline style nên trang công khai (dangerouslySetInnerHTML) hiển thị đúng.
+ * Ảnh có thể chỉnh KÍCH THƯỚC (width %) và CĂN LỀ (trái/giữa/phải).
+ * - Trong editor: NẮM GÓC KÉO để resize (ResizableImageView) + nút căn lề trên thanh công cụ.
+ * - Lưu dưới dạng inline style nên trang công khai (dangerouslySetInnerHTML) hiển thị đúng.
  */
 export const RichImage = Image.extend({
+  addNodeView() {
+    return ReactNodeViewRenderer(ResizableImageView)
+  },
   addAttributes() {
     return {
       ...this.parent?.(),
