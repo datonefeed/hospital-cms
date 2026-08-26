@@ -92,7 +92,8 @@ export default async function SectionRenderer({ section }: { section: Section })
       const posts = await prisma.post.findMany({
         where: { AND: [publicVisiblePostWhere(), cfg.categoryId ? { categoryId: cfg.categoryId } : {}] },
         include: { category: true },
-        orderBy: [{ pinned: 'desc' }, { publishedAt: 'desc' }],
+        // Bài "nổi bật" (featured) làm bài LỚN; rồi tới ghim, rồi mới nhất.
+        orderBy: [{ featured: 'desc' }, { pinned: 'desc' }, { publishedAt: 'desc' }],
         take: Math.max(3, Math.min(cfg.count || 5, 9)),
       })
       return <FeaturedNews title={cfg.title} showViewAll={cfg.showViewAll} posts={posts} />

@@ -91,6 +91,7 @@ model Post {
   seoDesc     String?
   views       Int        @default(0)
   pinned      Boolean    @default(false)  // Ghim lên đầu danh sách tin
+  featured    Boolean    @default(false)  // Bài nổi bật → làm bài LỚN trong mục "Tin nổi bật"
   bannerUntil DateTime?  // Nếu có + còn hạn: hiện bài trên hero banner trang chủ tới thời điểm này
   publishedAt DateTime?
   createdAt   DateTime   @default(now())

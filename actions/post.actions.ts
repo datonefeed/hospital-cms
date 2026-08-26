@@ -21,6 +21,8 @@ export interface PostFormData {
   seoDesc?: string
   /** Ghim lên đầu danh sách tin. */
   pinned?: boolean
+  /** Bài nổi bật — làm bài lớn trong mục "Tin nổi bật". */
+  featured?: boolean
   /** ISO date (yyyy-mm-dd) — hiện bài trên hero banner tới hết ngày này; rỗng/null = không lên banner. */
   bannerUntil?: string | null
   /** ISO datetime — thời điểm đăng khi status = SCHEDULED (lên lịch). */
@@ -117,6 +119,7 @@ export async function createPost(data: PostFormData) {
       seoTitle: data.seoTitle,
       seoDesc: data.seoDesc,
       pinned: data.pinned ?? false,
+      featured: data.featured ?? false,
       bannerUntil: parseBannerUntil(data.bannerUntil),
       publishedAt: resolvePublishedAt(status, data.publishAt),
       tags: tagIds.length ? { create: tagIds.map((tagId) => ({ tagId })) } : undefined,
@@ -143,6 +146,7 @@ export async function updatePost(id: string, data: Partial<PostFormData>) {
   if (data.seoTitle !== undefined) updateData.seoTitle = data.seoTitle
   if (data.seoDesc !== undefined) updateData.seoDesc = data.seoDesc
   if (data.pinned !== undefined) updateData.pinned = data.pinned
+  if (data.featured !== undefined) updateData.featured = data.featured
   if (data.bannerUntil !== undefined) updateData.bannerUntil = parseBannerUntil(data.bannerUntil)
   if (data.status !== undefined) {
     updateData.status = data.status

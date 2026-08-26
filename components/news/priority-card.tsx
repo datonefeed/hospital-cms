@@ -1,10 +1,12 @@
 'use client'
 
-import { Pin, Megaphone } from 'lucide-react'
+import { Pin, Megaphone, Star } from 'lucide-react'
 
 interface PriorityCardProps {
   pinned: boolean
   onPinnedChange: (value: boolean) => void
+  featured: boolean
+  onFeaturedChange: (value: boolean) => void
   /** yyyy-mm-dd hoặc '' (không lên banner) */
   bannerUntil: string
   onBannerUntilChange: (value: string) => void
@@ -16,7 +18,14 @@ function isoAfterDays(days: number): string {
   return d.toISOString().split('T')[0]
 }
 
-export function PriorityCard({ pinned, onPinnedChange, bannerUntil, onBannerUntilChange }: PriorityCardProps) {
+export function PriorityCard({
+  pinned,
+  onPinnedChange,
+  featured,
+  onFeaturedChange,
+  bannerUntil,
+  onBannerUntilChange,
+}: PriorityCardProps) {
   const bannerOn = !!bannerUntil
   const today = new Date().toISOString().split('T')[0]
 
@@ -38,6 +47,24 @@ export function PriorityCard({ pinned, onPinnedChange, bannerUntil, onBannerUnti
           </span>
           <span className="block text-xs text-gray-500 mt-0.5">
             Bài hiện ở đầu mục Tin tức, kèm nhãn &quot;Nổi bật&quot;.
+          </span>
+        </span>
+      </label>
+
+      {/* Bài viết nổi bật (bài LỚN trong mục Tin nổi bật) */}
+      <label className="flex items-start gap-3 cursor-pointer">
+        <input
+          type="checkbox"
+          checked={featured}
+          onChange={(e) => onFeaturedChange(e.target.checked)}
+          className="mt-1 h-4 w-4 accent-primary"
+        />
+        <span>
+          <span className="flex items-center gap-1.5 text-sm font-medium text-gray-800">
+            <Star size={15} /> Bài viết nổi bật
+          </span>
+          <span className="block text-xs text-gray-500 mt-0.5">
+            Làm bài LỚN (chính) trong mục &quot;Tin nổi bật&quot; ở trang chủ.
           </span>
         </span>
       </label>

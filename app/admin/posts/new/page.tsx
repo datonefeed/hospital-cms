@@ -38,6 +38,7 @@ function NewsEditorPageContent() {
   const [publishTime, setPublishTime] = useState('09:00')
   const [image, setImage] = useState<string | null>(null)
   const [pinned, setPinned] = useState(false)
+  const [featured, setFeatured] = useState(false)
   const [bannerUntil, setBannerUntil] = useState('') // yyyy-mm-dd hoặc ''
   const [categoryId, setCategoryId] = useState<string | null>(null)
   const [tags, setTags] = useState<string[]>([])
@@ -62,6 +63,7 @@ function NewsEditorPageContent() {
           setStatus(STATUS_FROM_PRISMA[post.status])
           setImage(post.thumbnail ?? null)
           setPinned(post.pinned)
+          setFeatured(post.featured)
           setBannerUntil(post.bannerUntil ? new Date(post.bannerUntil).toISOString().split('T')[0] : '')
           setCategoryId(post.categoryId)
           setTags(post.tags.map((t) => t.tag.name))
@@ -89,6 +91,7 @@ function NewsEditorPageContent() {
     thumbnail: image ?? undefined,
     status: STATUS_TO_PRISMA[nextStatus],
     pinned,
+    featured,
     bannerUntil: bannerUntil || null,
     publishAt: nextStatus === 'scheduled' ? new Date(`${publishDate}T${publishTime || '00:00'}`).toISOString() : undefined,
     categoryId,
@@ -210,7 +213,14 @@ function NewsEditorPageContent() {
           onPublish={handlePublish}
         />
         <FeaturedImageCard image={image} onImageSelect={setImage} onImageRemove={() => setImage(null)} />
-        <PriorityCard pinned={pinned} onPinnedChange={setPinned} bannerUntil={bannerUntil} onBannerUntilChange={setBannerUntil} />
+        <PriorityCard
+          pinned={pinned}
+          onPinnedChange={setPinned}
+          featured={featured}
+          onFeaturedChange={setFeatured}
+          bannerUntil={bannerUntil}
+          onBannerUntilChange={setBannerUntil}
+        />
         <CategoriesCard categories={categories} selectedCategoryId={categoryId} onCategoryChange={handleCategoryChange} />
         <TagsCard tags={tags} onAddTag={handleAddTag} onRemoveTag={handleRemoveTag} />
         <SeoCard
