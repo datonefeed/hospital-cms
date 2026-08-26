@@ -2,15 +2,14 @@
 
 import { useRef } from 'react'
 import { NodeViewWrapper, type NodeViewProps } from '@tiptap/react'
-import { GripVertical, X } from 'lucide-react'
+import { GripVertical, ChevronUp, ChevronDown, X } from 'lucide-react'
 
 /**
- * Hiển thị ảnh trong editor có NẮM GÓC KÉO để chỉnh kích thước trực tiếp.
- * Kéo góc phải/trái dưới -> đổi width (%). Căn lề theo attr align (nút trên thanh công cụ).
- * Lưu ý: HTML lưu ra vẫn do renderHTML của extension quyết định (style width + margin),
- * NodeView chỉ là giao diện lúc soạn.
+ * Ảnh trong editor: kéo góc để đổi KÍCH THƯỚC, nút ⬆⬇ để CHUYỂN LÊN/XUỐNG (khỏi cần kéo thả),
+ * nút X để XÓA, tay cầm ⣿ để kéo-thả nếu thích. Căn lề theo attr align (nút trên thanh công cụ).
+ * HTML lưu ra do renderHTML của extension quyết định — NodeView chỉ là giao diện lúc soạn.
  */
-export function ResizableImageView({ node, updateAttributes, selected, deleteNode }: NodeViewProps) {
+export function ResizableImageView({ node, updateAttributes, selected, deleteNode, editor, getPos }: NodeViewProps) {
   const { src, alt, width, align } = node.attrs as { src: string; alt?: string; width?: string; align?: string }
   const imgRef = useRef<HTMLImageElement>(null)
 
@@ -40,12 +39,49 @@ export function ResizableImageView({ node, updateAttributes, selected, deleteNod
     window.addEventListener('mouseup', onUp)
   }
 
+  // Chuyển ảnh lên/xuống 1 khối (dễ hơn kéo thả). Xóa node rồi chèn lại trước/sau khối kề.
+  const moveImage = (dir: 'up' | 'down') => {
+    if (typeof getPos !== 'function') return
+    const pos = getPos()
+    if (typeof pos !== 'number') return
+    const { state } = editor.view
+    const imgNode = state.doc.nodeAt(pos)
+    if (!imgNode) return
+    const from = pos
+    const to = pos + imgNode.nodeSize
+    if (dir === 'up') {
+      const prev = state.doc.resolve(from).nodeBefore
+      if (!prev) return
+      const insertAt = from - prev.nodeSize
+      editor
+        .chain()
+        .command(({ tr }) => {
+          tr.delete(from, to).insert(insertAt, imgNode)
+          return true
+        })
+        .run()
+    } else {
+      const next = state.doc.resolve(to).nodeAfter
+      if (!next) return
+      const insertAt = from + next.nodeSize
+      editor
+        .chain()
+        .command(({ tr }) => {
+          tr.delete(from, to).insert(insertAt, imgNode)
+          return true
+        })
+        .run()
+    }
+  }
+
   const alignStyle: React.CSSProperties =
     align === 'left'
       ? { marginLeft: 0, marginRight: 'auto' }
       : align === 'right'
         ? { marginLeft: 'auto', marginRight: 0 }
         : { marginLeft: 'auto', marginRight: 'auto' }
+
+  const ctrlBtn = 'flex h-6 w-6 items-center justify-center rounded text-white hover:bg-white/25'
 
   return (
     <NodeViewWrapper
@@ -60,31 +96,28 @@ export function ResizableImageView({ node, updateAttributes, selected, deleteNod
         draggable={false}
         className={`block w-full rounded-lg ${selected ? 'outline outline-2 outline-primary' : ''}`}
       />
-      {/* Tay cầm KÉO DI CHUYỂN ảnh (nắm vào đây kéo lên/xuống giữa các đoạn). Hiện khi hover/chọn. */}
-      <span
-        data-drag-handle
-        draggable
-        contentEditable={false}
-        title="Kéo để di chuyển ảnh"
-        className={`absolute -top-3 left-1 z-10 flex items-center gap-1 rounded bg-primary px-1.5 py-0.5 text-[11px] text-white shadow cursor-move select-none transition-opacity ${
-          selected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
-        }`}
-      >
-        <GripVertical size={12} /> Kéo để di chuyển{width ? ` · ${width}` : ''}
-      </span>
 
-      {/* Nút XÓA ảnh */}
-      <button
-        type="button"
-        onClick={() => deleteNode()}
+      {/* Cụm điều khiển: kéo-di-chuyển / lên / xuống / xóa (hiện khi hover hoặc chọn ảnh) */}
+      <div
         contentEditable={false}
-        title="Xóa ảnh"
-        className={`absolute -top-3 right-1 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-white shadow transition-opacity hover:bg-red-600 ${
+        className={`absolute -top-3 left-1 z-10 flex items-center gap-0.5 rounded-md bg-primary px-1 py-0.5 shadow transition-opacity ${
           selected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
         }`}
       >
-        <X size={13} />
-      </button>
+        <span data-drag-handle draggable title="Giữ và kéo để di chuyển" className={`${ctrlBtn} cursor-move`}>
+          <GripVertical size={15} />
+        </span>
+        <button type="button" onClick={() => moveImage('up')} title="Chuyển lên trên" className={ctrlBtn}>
+          <ChevronUp size={16} />
+        </button>
+        <button type="button" onClick={() => moveImage('down')} title="Chuyển xuống dưới" className={ctrlBtn}>
+          <ChevronDown size={16} />
+        </button>
+        <button type="button" onClick={() => deleteNode()} title="Xóa ảnh" className={`${ctrlBtn} hover:bg-red-400`}>
+          <X size={15} />
+        </button>
+        {width && <span className="px-1 text-[11px] text-white/90 select-none">{width}</span>}
+      </div>
 
       {selected && (
         <>

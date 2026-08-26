@@ -73,7 +73,16 @@ export function EditorMain({
       return true
     }
     const onPaste = (e: ClipboardEvent) => {
-      if (insertImageFiles(Array.from(e.clipboardData?.files || []))) e.preventDefault()
+      const dt = e.clipboardData
+      // Copy ảnh từ web/Word có thể nằm ở files HOẶC items -> gom cả hai.
+      let files = Array.from(dt?.files || [])
+      if (!files.length) {
+        files = Array.from(dt?.items || [])
+          .filter((it) => it.kind === 'file' && it.type.startsWith('image/'))
+          .map((it) => it.getAsFile())
+          .filter((f): f is File => !!f)
+      }
+      if (insertImageFiles(files)) e.preventDefault()
     }
     const onDrop = (e: DragEvent) => {
       if (insertImageFiles(Array.from(e.dataTransfer?.files || []))) e.preventDefault()
