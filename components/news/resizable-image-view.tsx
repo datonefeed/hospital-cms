@@ -2,6 +2,7 @@
 
 import { useRef } from 'react'
 import { NodeViewWrapper, type NodeViewProps } from '@tiptap/react'
+import { GripVertical } from 'lucide-react'
 
 /**
  * Hiển thị ảnh trong editor có NẮM GÓC KÉO để chỉnh kích thước trực tiếp.
@@ -48,7 +49,7 @@ export function ResizableImageView({ node, updateAttributes, selected }: NodeVie
 
   return (
     <NodeViewWrapper
-      className="relative my-3"
+      className="group relative my-3"
       style={{ ...alignStyle, width: width || 'fit-content', maxWidth: '100%' }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -59,11 +60,22 @@ export function ResizableImageView({ node, updateAttributes, selected }: NodeVie
         draggable={false}
         className={`block w-full rounded-lg ${selected ? 'outline outline-2 outline-primary' : ''}`}
       />
+      {/* Tay cầm KÉO DI CHUYỂN ảnh (nắm vào đây kéo lên/xuống giữa các đoạn). Hiện khi hover/chọn. */}
+      <span
+        data-drag-handle
+        draggable
+        contentEditable={false}
+        title="Kéo để di chuyển ảnh"
+        className={`absolute -top-3 left-1 z-10 flex items-center gap-1 rounded bg-primary px-1.5 py-0.5 text-[11px] text-white shadow cursor-move select-none transition-opacity ${
+          selected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+        }`}
+      >
+        <GripVertical size={12} /> Kéo để di chuyển{width ? ` · ${width}` : ''}
+      </span>
+
       {selected && (
         <>
-          <span className="absolute -top-6 left-0 rounded bg-primary px-1.5 py-0.5 text-[11px] text-white select-none">
-            {width || 'gốc'} — kéo góc để chỉnh
-          </span>
+          {/* Nắm góc để chỉnh kích thước */}
           <span
             onMouseDown={(e) => startResize(e, 'right')}
             className="absolute bottom-1.5 right-1.5 h-4 w-4 cursor-nwse-resize rounded-sm border-2 border-white bg-primary shadow"

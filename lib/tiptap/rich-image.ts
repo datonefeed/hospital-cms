@@ -8,6 +8,7 @@ import { ResizableImageView } from '@/components/news/resizable-image-view'
  * - Lưu dưới dạng inline style nên trang công khai (dangerouslySetInnerHTML) hiển thị đúng.
  */
 export const RichImage = Image.extend({
+  draggable: true, // cho phép kéo ảnh sang vị trí khác trong bài (qua tay cầm data-drag-handle)
   addNodeView() {
     return ReactNodeViewRenderer(ResizableImageView)
   },
