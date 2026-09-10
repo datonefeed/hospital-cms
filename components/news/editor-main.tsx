@@ -7,7 +7,7 @@ import StarterKit from '@tiptap/starter-kit'
 import TiptapYoutube from '@tiptap/extension-youtube'
 import { TableKit } from '@tiptap/extension-table'
 import { TextAlign } from '@tiptap/extension-text-align'
-import { TextStyle, FontSize } from '@tiptap/extension-text-style'
+import { TextStyle, FontSize, FontFamily } from '@tiptap/extension-text-style'
 import { Color } from '@tiptap/extension-color'
 import { Highlight } from '@tiptap/extension-highlight'
 import { RichImage } from '@/lib/tiptap/rich-image'
@@ -45,6 +45,7 @@ export function EditorMain({
       TextStyle,
       Color,
       FontSize,
+      FontFamily, // chọn kiểu chữ (Times New Roman, Tahoma...) như trong Word
       Highlight.configure({ multicolor: true }),
     ],
     content,

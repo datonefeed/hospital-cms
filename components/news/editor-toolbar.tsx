@@ -44,6 +44,19 @@ const FONT_SIZES = [
   { label: 'Rất lớn', value: '32px' },
 ]
 
+// Kiểu chữ như trong Word. Giá trị kèm font dự phòng để trang công khai hiển thị đúng
+// dù máy người xem thiếu font đó.
+const FONT_FAMILIES = [
+  { label: 'Kiểu chữ (mặc định)', value: '' },
+  { label: 'Times New Roman', value: "'Times New Roman', serif" },
+  { label: 'Arial', value: 'Arial, sans-serif' },
+  { label: 'Tahoma', value: 'Tahoma, sans-serif' },
+  { label: 'Verdana', value: 'Verdana, sans-serif' },
+  { label: 'Georgia', value: 'Georgia, serif' },
+  { label: 'Roboto', value: "'Roboto', sans-serif" },
+  { label: 'Courier New', value: "'Courier New', monospace" },
+]
+
 const COLORS = ['#111827', '#dc2626', '#ea580c', '#16a34a', '#0066cc', '#7c3aed']
 
 export function EditorToolbar({ editor }: EditorToolbarProps) {
@@ -118,6 +131,24 @@ export function EditorToolbar({ editor }: EditorToolbarProps) {
       {btn(<Italic size={18} />, 'Nghiêng (Ctrl+I)', () => editor.chain().focus().toggleItalic().run(), editor.isActive('italic'))}
       {btn(<Underline size={18} />, 'Gạch chân (Ctrl+U)', () => editor.chain().focus().toggleUnderline().run(), editor.isActive('underline'))}
       {btn(<Highlighter size={18} />, 'Tô nền chữ', () => editor.chain().focus().toggleHighlight({ color: '#fde68a' }).run(), editor.isActive('highlight'))}
+
+      {/* Kiểu chữ (font family) — như trong Word */}
+      <select
+        className="h-8 text-sm border border-gray-300 rounded px-1 bg-white max-w-[150px]"
+        title="Kiểu chữ"
+        value={(editor.getAttributes('textStyle').fontFamily as string) || ''}
+        onChange={(e) => {
+          const v = e.target.value
+          if (v) editor.chain().focus().setFontFamily(v).run()
+          else editor.chain().focus().unsetFontFamily().run()
+        }}
+      >
+        {FONT_FAMILIES.map((f) => (
+          <option key={f.label} value={f.value} style={{ fontFamily: f.value || undefined }}>
+            {f.label}
+          </option>
+        ))}
+      </select>
 
       {/* Màu chữ */}
       <div className="flex items-center gap-0.5 px-1" title="Màu chữ">

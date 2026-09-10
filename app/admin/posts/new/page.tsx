@@ -150,8 +150,10 @@ function NewsEditorPageContent() {
   }
 
   const handleCategoryChange = (id: string) => {
-    setCategoryId(id)
+    setCategoryId(id || null) // '' (sau khi xóa mục đang chọn) -> null
   }
+
+  const reloadCategories = () => getCategories().then(setCategories)
 
   const handleAddTag = (tag: string) => {
     if (!tags.includes(tag)) {
@@ -221,7 +223,12 @@ function NewsEditorPageContent() {
           bannerUntil={bannerUntil}
           onBannerUntilChange={setBannerUntil}
         />
-        <CategoriesCard categories={categories} selectedCategoryId={categoryId} onCategoryChange={handleCategoryChange} />
+        <CategoriesCard
+          categories={categories}
+          selectedCategoryId={categoryId}
+          onCategoryChange={handleCategoryChange}
+          onCategoriesReload={reloadCategories}
+        />
         <TagsCard tags={tags} onAddTag={handleAddTag} onRemoveTag={handleRemoveTag} />
         <SeoCard
           metaTitle={metaTitle}

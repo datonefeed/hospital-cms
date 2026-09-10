@@ -93,6 +93,29 @@ export async function getCategories() {
 }
 
 /**
+ * Tạo chuyên mục mới ngay khi đang đăng bài (bệnh viện muốn tự thêm Chuyên mục).
+ * Trả { error } theo mẫu tránh redact (xem project_server_action_error_redaction).
+ */
+export async function createCategory(name: string) {
+  const clean = name.trim()
+  if (!clean) return { error: 'Tên chuyên mục không được để trống.' }
+  const dup = await prisma.category.findFirst({ where: { name: clean } })
+  if (dup) return { error: 'Chuyên mục này đã tồn tại.' }
+  const slug = await generateUniqueSlug(clean, async (s) => !!(await prisma.category.findUnique({ where: { slug: s } })))
+  const category = await prisma.category.create({ data: { name: clean, slug } })
+  revalidatePath('/admin/posts')
+  return category
+}
+
+/** Xóa chuyên mục: gỡ khỏi mọi bài (bài thành "chưa phân loại") rồi xóa — không làm mất bài. */
+export async function deleteCategory(id: string) {
+  await prisma.post.updateMany({ where: { categoryId: id }, data: { categoryId: null } })
+  await prisma.category.delete({ where: { id } })
+  revalidatePath('/admin/posts')
+  return { ok: true as const }
+}
+
+/**
  * Trả về { error } thay vì throw: Next.js production build redact hết message của Error
  * ném ra từ Server Action (xem memory project_server_action_error_redaction).
  */
