@@ -44,49 +44,77 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Bạn cần đăng nhập để tải file lên.' }, { status: 401 })
   }
 
-  const formData = await request.formData()
-  const files = formData.getAll('files').filter((f): f is File => f instanceof File)
-  if (files.length === 0) {
-    return NextResponse.json({ error: 'Không có file nào được gửi lên.' }, { status: 400 })
-  }
+  // Thư mục lưu file. Ưu tiên UPLOADS_DIR (đặt trong .env nếu cwd của PM2 không phải gốc dự án).
+  const uploadsDir = process.env.UPLOADS_DIR
+    ? path.resolve(process.env.UPLOADS_DIR)
+    : path.join(process.cwd(), 'public', 'uploads')
 
-  const uploadsDir = path.join(process.cwd(), 'public', 'uploads')
-  await mkdir(uploadsDir, { recursive: true })
-
-  const created = []
-  for (const file of files) {
-    const info = classify(file.type)
-    if (!info) {
-      return NextResponse.json({ error: `Định dạng không hỗ trợ: ${file.name}` }, { status: 400 })
-    }
-    if (file.size > info.cap) {
-      return NextResponse.json({ error: `File "${file.name}" vượt quá dung lượng cho phép.` }, { status: 400 })
+  try {
+    const formData = await request.formData()
+    const files = formData.getAll('files').filter((f): f is File => f instanceof File)
+    if (files.length === 0) {
+      return NextResponse.json({ error: 'Không có file nào được gửi lên.' }, { status: 400 })
     }
 
-    const safeName = `${randomUUID()}${extFor(file.name, file.type)}`
-    const buffer = Buffer.from(await file.arrayBuffer())
-    await writeFile(path.join(uploadsDir, safeName), buffer)
-
-    const media = await prisma.media.create({
-      data: {
-        filename: file.name,
-        url: `/uploads/${safeName}`,
-        key: `uploads/${safeName}`, // đường dẫn tương đối trong public/ để xóa file khi xóa media
-        type: info.type,
-        size: file.size,
-      },
-    })
-    created.push({ id: media.id, url: media.url, filename: media.filename, type: media.type })
-
+    // Tạo thư mục — nếu thiếu quyền ghi sẽ báo rõ thay vì 500 trơn.
     try {
-      await prisma.activityLog.create({
-        data: { userId: session.user.id, action: `Đã tải lên file "${media.filename}"` },
-      })
-    } catch (error) {
-      console.error('[upload] không ghi được nhật ký hoạt động:', error)
+      await mkdir(uploadsDir, { recursive: true })
+    } catch (err) {
+      console.error('[upload] không tạo được thư mục lưu file:', uploadsDir, err)
+      return NextResponse.json(
+        { error: `Máy chủ không tạo/ghi được thư mục lưu file (${uploadsDir}). Kiểm tra quyền ghi hoặc đặt UPLOADS_DIR.` },
+        { status: 500 },
+      )
     }
-  }
 
-  revalidatePath('/admin/media')
-  return NextResponse.json({ files: created })
+    const created = []
+    for (const file of files) {
+      const info = classify(file.type)
+      if (!info) {
+        return NextResponse.json({ error: `Định dạng không hỗ trợ: ${file.name}` }, { status: 400 })
+      }
+      if (file.size > info.cap) {
+        return NextResponse.json({ error: `File "${file.name}" vượt quá dung lượng cho phép.` }, { status: 400 })
+      }
+
+      const safeName = `${randomUUID()}${extFor(file.name, file.type)}`
+      const buffer = Buffer.from(await file.arrayBuffer())
+      try {
+        await writeFile(path.join(uploadsDir, safeName), buffer)
+      } catch (err) {
+        console.error('[upload] không ghi được file:', path.join(uploadsDir, safeName), err)
+        return NextResponse.json(
+          { error: `Máy chủ không ghi được file vào ${uploadsDir}. Kiểm tra quyền ghi của tài khoản chạy ứng dụng.` },
+          { status: 500 },
+        )
+      }
+
+      const media = await prisma.media.create({
+        data: {
+          filename: file.name,
+          url: `/uploads/${safeName}`,
+          key: `uploads/${safeName}`, // đường dẫn tương đối trong public/ để xóa file khi xóa media
+          type: info.type,
+          size: file.size,
+        },
+      })
+      created.push({ id: media.id, url: media.url, filename: media.filename, type: media.type })
+
+      try {
+        await prisma.activityLog.create({
+          data: { userId: session.user.id, action: `Đã tải lên file "${media.filename}"` },
+        })
+      } catch (error) {
+        console.error('[upload] không ghi được nhật ký hoạt động:', error)
+      }
+    }
+
+    revalidatePath('/admin/media')
+    return NextResponse.json({ files: created })
+  } catch (err) {
+    // Bắt mọi lỗi còn lại (formData, prisma...) để trả thông báo rõ thay vì 500 bị Next che.
+    const msg = err instanceof Error ? err.message : String(err)
+    console.error('[upload] lỗi không mong đợi. cwd=', process.cwd(), 'uploadsDir=', uploadsDir, '\n', err)
+    return NextResponse.json({ error: `Tải lên thất bại phía máy chủ: ${msg}` }, { status: 500 })
+  }
 }
